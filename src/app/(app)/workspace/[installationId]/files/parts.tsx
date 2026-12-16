@@ -17,7 +17,7 @@ import {
   type KnowledgeActionState,
 } from "@/server/knowledge/actions";
 
-import { useT } from "@/i18n/client";
+import { T, useT } from "@/i18n/client";
 import { msg, type Translate } from "@/i18n/core";
 /** Re-reads the page every few seconds while files are still being processed. */
 export function AutoRefresh({ active }: { active: boolean }) {
@@ -39,18 +39,20 @@ export function SourceStatus({
   busy: boolean;
   failed?: number;
 }) {
-  const t = useT();
-  if (status === "NEEDS_RECONNECT") return <Badge tone="blocked">{t("Needs reconnect")}</Badge>;
-  if (status === "PAUSED") return <Badge tone="neutral">{t("Paused")}</Badge>;
+  // <T> rather than the hook: tests call this function directly and read the tree it returns.
+  if (status === "NEEDS_RECONNECT") return <Badge tone="blocked"><T text={msg("Needs reconnect")} /></Badge>;
+  if (status === "PAUSED") return <Badge tone="neutral"><T text={msg("Paused")} /></Badge>;
   if (busy) {
     return (
       <Badge tone="partial">
-        <Loader2 size={12} className="animate-spin" />{t("Syncing")}</Badge>
+        <Loader2 size={12} className="animate-spin" />
+        <T text={msg("Syncing")} />
+      </Badge>
     );
   }
   // Nothing is in flight, but "up to date" is not the whole truth with files that failed.
-  if (failed > 0) return <Badge tone="partial">{t("{failed} failed", { failed })}</Badge>;
-  return <Badge tone="ready">{t("Up to date")}</Badge>;
+  if (failed > 0) return <Badge tone="partial"><T text={msg("{failed} failed")} vars={{ failed }} /></Badge>;
+  return <Badge tone="ready"><T text={msg("Up to date")} /></Badge>;
 }
 
 const FILE_BADGE: Record<string, { tone: "ready" | "partial" | "blocked" | "neutral"; label: string }> = {

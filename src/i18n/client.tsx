@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useMemo } from "react";
-import { makeTranslate, type Dictionary, type Locale, type Translate } from "./core";
+import { makeTranslate, type Dictionary, type Locale, type Translate, type Vars } from "./core";
 
 type Value = { locale: Locale; t: Translate };
 
@@ -37,8 +37,9 @@ export function useLocale(): Locale {
 
 /**
  * Translates one string inside a component that also renders on the server (a design-system
- * piece, say), where the `useT` hook cannot be called. `<T text={msg("· required")} />`
+ * piece, say), where the `useT` hook cannot be called, or in a function that tests call directly.
+ * `<T text={msg("· required")} />`
  */
-export function T({ text }: { text: string }) {
-  return <>{useT()(text)}</>;
+export function T({ text, vars }: { text: string; vars?: Vars }) {
+  return <>{useT()(text, vars)}</>;
 }
