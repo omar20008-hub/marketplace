@@ -5,6 +5,8 @@ import { Button, ButtonAnchor, ButtonLink, Card, FootNote } from "@/components/d
 import { whatsappChatUrl, whatsappLinkMessage } from "@/lib/onboarding";
 import { startWhatsappLink, whatsappLinked } from "@/server/channel-link-actions";
 
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/core";
 const POLL_MS = 3000;
 
 /**
@@ -19,6 +21,7 @@ export function WelcomeChoices({
   businessNumber: string | null;
   linked: boolean;
 }) {
+  const t = useT();
   const [linked, setLinked] = useState(linkedAtStart);
   const [code, setCode] = useState<string | null>(null);
   const [expiresAt, setExpiresAt] = useState<string | null>(null);
@@ -54,7 +57,7 @@ export function WelcomeChoices({
       const result = await startWhatsappLink();
       if (result.error || !result.code) {
         tab?.close();
-        setError(result.error ?? "Could not start WhatsApp. Try again.");
+        setError(result.error ?? msg("Could not start WhatsApp. Try again."));
         return;
       }
       setCode(result.code);
@@ -73,19 +76,13 @@ export function WelcomeChoices({
   if (linked) {
     return (
       <Card className="mt-8 flex flex-col gap-3 p-4">
-        <div className="text-sm font-medium">WhatsApp is linked</div>
-        <p className="text-[13px] text-ink-2">
-          Messages from your WhatsApp now reach your assistant. Carry on there, or here.
-        </p>
+        <div className="text-sm font-medium">{t("WhatsApp is linked")}</div>
+        <p className="text-[13px] text-ink-2">{t("Messages from your WhatsApp now reach your assistant. Carry on there, or here.")}</p>
         <div className="flex flex-wrap gap-2">
           {chatUrl ? (
-            <ButtonAnchor href={chatUrl} target="_blank" rel="noopener noreferrer" size="sm">
-              Open WhatsApp
-            </ButtonAnchor>
+            <ButtonAnchor href={chatUrl} target="_blank" rel="noopener noreferrer" size="sm">{t("Open WhatsApp")}</ButtonAnchor>
           ) : null}
-          <ButtonLink href="/" tone="secondary" size="sm">
-            Continue in Builder
-          </ButtonLink>
+          <ButtonLink href="/" tone="secondary" size="sm">{t("Continue in Builder")}</ButtonLink>
         </div>
       </Card>
     );
@@ -95,62 +92,47 @@ export function WelcomeChoices({
     <div className="mt-8 flex flex-col gap-3">
       <Card className="flex flex-col gap-3 p-4">
         <div>
-          <div className="text-sm font-medium">Chat on WhatsApp</div>
-          <p className="mt-1 text-[13px] text-ink-2">
-            We open WhatsApp with your activation code already typed. Send it, and your
-            assistant answers you there.
-          </p>
+          <div className="text-sm font-medium">{t("Chat on WhatsApp")}</div>
+          <p className="mt-1 text-[13px] text-ink-2">{t("We open WhatsApp with your activation code already typed. Send it, and your assistant answers you there.")}</p>
         </div>
 
         {!chatUrl ? (
-          <FootNote>WhatsApp is not set up on this server yet.</FootNote>
+          <FootNote>{t("WhatsApp is not set up on this server yet.")}</FootNote>
         ) : code && linkUrl ? (
           <div className="flex flex-col gap-2">
-            <p className="text-[13px] text-ink-2">
-              In WhatsApp, press send on{" "}
-              <span className="font-mono text-ink">{whatsappLinkMessage(code)}</span>. This page
-              updates once it arrives.
-            </p>
+            <p className="text-[13px] text-ink-2">{t.rich("In WhatsApp, press send on {span}. This page updates once it arrives.", { span: <span className="font-mono text-ink">{whatsappLinkMessage(code)}</span> })}</p>
             {expiresAt ? (
               <FootNote>
-                The code works once, until {new Date(expiresAt).toLocaleTimeString()}.
+                {t("The code works once, until {time}.", { time: new Date(expiresAt).toLocaleTimeString() })}
               </FootNote>
             ) : null}
             <div className="flex flex-wrap gap-2">
-              <ButtonAnchor href={linkUrl} target="_blank" rel="noopener noreferrer" size="sm">
-                Open WhatsApp again
-              </ButtonAnchor>
-              <Button tone="secondary" size="sm" onClick={activate} disabled={pending}>
-                New code
-              </Button>
+              <ButtonAnchor href={linkUrl} target="_blank" rel="noopener noreferrer" size="sm">{t("Open WhatsApp again")}</ButtonAnchor>
+              <Button tone="secondary" size="sm" onClick={activate} disabled={pending}>{t("New code")}</Button>
             </div>
           </div>
         ) : (
           <div>
             <Button size="sm" onClick={activate} disabled={pending}>
-              {pending ? "Opening WhatsApp…" : "Activate WhatsApp"}
+              {pending ? t("Opening WhatsApp…") : t("Activate WhatsApp")}
             </Button>
           </div>
         )}
 
         {error ? (
           <p role="alert" className="text-[13px] text-danger-ink">
-            {error}
+            {t(error)}
           </p>
         ) : null}
       </Card>
 
       <Card className="flex flex-col gap-3 p-4">
         <div>
-          <div className="text-sm font-medium">Chat here in Builder</div>
-          <p className="mt-1 text-[13px] text-ink-2">
-            Talk to your assistant in the browser. You can link WhatsApp later from Accounts.
-          </p>
+          <div className="text-sm font-medium">{t("Chat here in Builder")}</div>
+          <p className="mt-1 text-[13px] text-ink-2">{t("Talk to your assistant in the browser. You can link WhatsApp later from Accounts.")}</p>
         </div>
         <div>
-          <ButtonLink href="/" tone="secondary" size="sm">
-            Continue in Builder
-          </ButtonLink>
+          <ButtonLink href="/" tone="secondary" size="sm">{t("Continue in Builder")}</ButtonLink>
         </div>
       </Card>
     </div>

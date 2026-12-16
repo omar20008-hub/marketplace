@@ -5,7 +5,11 @@ import { ConnectorsDiscover, ConnectorsView } from "./connectors-view";
 import { DiscoverView, type Search } from "./discover-view";
 import { DiscoverKindFilter, TuningTabs, type TuningTab } from "./tuning-tabs";
 
-export const metadata = { title: "Tuning · Builder" };
+import { getT } from "@/i18n/server";
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: t("Tuning · Builder") };
+}
 
 type Params = Search & {
   filter?: string;
@@ -23,6 +27,7 @@ type Params = Search & {
  * there; the other two need an account.
  */
 export default async function TuningPage({ searchParams }: { searchParams: Promise<Params> }) {
+  const t = await getT();
   const params = await searchParams;
   const user = await currentUser();
   const tab: TuningTab = !user
@@ -35,7 +40,7 @@ export default async function TuningPage({ searchParams }: { searchParams: Promi
   return (
     <div className="flex min-h-full flex-col">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3 px-5 pt-5 lg:px-7">
-        <PageTitle title="Tuning" />
+        <PageTitle title={t("Tuning")} />
         <TuningTabs active={tab} />
       </div>
       {tab === "agents" ? <AgentsView filter={params.filter} /> : null}

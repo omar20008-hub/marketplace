@@ -2,6 +2,7 @@ import { prisma } from "@/lib/db";
 import { currentUser } from "@/lib/auth";
 import { Sidebar, type SidebarThread } from "@/components/app/sidebar";
 import { timeOfDay } from "@/lib/readiness";
+import { getT } from "@/i18n/server";
 
 function groupFor(date: Date, now: Date) {
   const day = 86_400_000;
@@ -30,6 +31,7 @@ function groupFor(date: Date, now: Date) {
  */
 export async function AppShell({ children }: { children: React.ReactNode }) {
   const user = await currentUser();
+  const t = await getT();
 
   const [threads, workspaceCount, attention] = user
     ? await Promise.all([
@@ -74,8 +76,8 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
                 avatarInk: user.avatarInk,
                 line: [
                   user.orgName,
-                  user.plan.name,
-                  `${user.credits.toLocaleString()} credits`,
+                  t(user.plan.name),
+                  t.n("{n} credit|{n} credits", user.credits),
                 ]
                   .filter(Boolean)
                   .join(" · "),

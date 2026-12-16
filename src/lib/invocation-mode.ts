@@ -24,6 +24,18 @@ function modesOf(raw: string): string[] {
   return modes.length > 0 ? modes : ["on_demand"];
 }
 
+/** What each mode says, in English; screens translate it with t(). The Arabic labels above are the older fixed text. */
+export const MODE_TEXT: Record<string, string> = {
+  on_demand: "Called on demand from the chat",
+  scheduled: "Runs on an automatic schedule",
+  event: "Runs automatically when an event happens",
+};
+
+/** The modes of a raw value, in order: ["on_demand", "event"]. */
+export function invocationModeKeys(raw: string): string[] {
+  return modesOf(raw);
+}
+
 export function invocationModeLabel(raw: string): string {
   return modesOf(raw)
     .map((mode) => LABELS[mode])

@@ -6,7 +6,9 @@ import { login, type LoginState } from "@/server/auth-actions";
 import Link from "next/link";
 import { GoogleButton } from "./google-button";
 
+import { useT } from "@/i18n/client";
 export function LoginForm() {
+  const t = useT();
   const [state, formAction, pending] = useActionState<LoginState, FormData>(
     login,
     {},
@@ -17,7 +19,7 @@ export function LoginForm() {
   return (
     <>
       <form action={formAction} className="mt-8 flex flex-col gap-4">
-        <Field label="Email">
+        <Field label={t("Email")}>
           <Input
             name="email"
             type="email"
@@ -26,7 +28,7 @@ export function LoginForm() {
             onChange={(event) => setEmail(event.target.value)}
           />
         </Field>
-        <Field label="Password">
+        <Field label={t("Password")}>
           <Input
             name="password"
             type="password"
@@ -37,21 +39,17 @@ export function LoginForm() {
         </Field>
 
         {state.error ? (
-          <p className="text-[13px] text-danger-ink">{state.error}</p>
+          <p className="text-[13px] text-danger-ink">{t(state.error)}</p>
         ) : null}
 
         <Button type="submit" disabled={pending} className="mt-1 w-full">
-          {pending ? "Signing in…" : "Sign in"}
+          {pending ? t("Signing in…") : t("Sign in")}
         </Button>
       </form>
 
-      <GoogleButton label="Sign in with Google" />
+      <GoogleButton label={t("Sign in with Google")} />
 
-      <p className="mt-6 text-center text-[13px] text-ink-2">
-        New to Builder?{" "}
-        <Link href="/signup" className="font-medium text-link-ink hover:underline">
-          Create an account
-        </Link>
+      <p className="mt-6 text-center text-[13px] text-ink-2">{t.rich("New to Builder? {link}", { link: <Link href="/signup" className="font-medium text-link-ink hover:underline">{t("Create an account")}</Link> })}
       </p>
     </>
   );

@@ -2,16 +2,22 @@ import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { ButtonAnchor, Card, FootNote, PageTitle, SectionLabel } from "@/components/ds";
 import { billingConfigured, FREE_PLAN_ID, PAID_PLAN_IDS } from "@/lib/billing";
-import { formatBytes } from "@/lib/readiness";
 
-export const metadata = { title: "Plans · Builder" };
+
+import { getT } from "@/i18n/server";
+import { fmtBytes, fmtFullDate } from "@/i18n/format";
+import { msg } from "@/i18n/core";
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: t("Plans · Builder") };
+}
 
 const NOTICES: Record<string, string> = {
-  done: "Thank you. Your plan updates as soon as Stripe confirms the payment.",
-  cancelled: "Checkout was cancelled. Nothing was charged.",
-  not_configured: "Payments are not set up yet.",
-  failed: "The payment page could not be opened. Try again in a moment.",
-  unknown_plan: "That plan does not exist.",
+  done: msg("Thank you. Your plan updates as soon as Stripe confirms the payment."),
+  cancelled: msg("Checkout was cancelled. Nothing was charged."),
+  not_configured: msg("Payments are not set up yet."),
+  failed: msg("The payment page could not be opened. Try again in a moment."),
+  unknown_plan: msg("That plan does not exist."),
 };
 
 export default async function PricingPage({
@@ -19,6 +25,7 @@ export default async function PricingPage({
 }: {
   searchParams: Promise<{ billing?: string }>;
 }) {
+  const t = await getT();
   const { billing } = await searchParams;
   const user = await requireUser();
   const [plans, person] = await Promise.all([
@@ -29,17 +36,15 @@ export default async function PricingPage({
 
   return (
     <div className="mx-auto flex max-w-[960px] flex-col gap-6 px-5 py-8">
-      <PageTitle title="Plans" meta="Pay by card or Apple Pay. Cancel from the billing page at any time." />
+      <PageTitle title={t("Plans")} meta={t("Pay by card or Apple Pay. Cancel from the billing page at any time.")} />
 
       {!configured ? (
-        <p role="status" className="rounded-card bg-fill px-4 py-3 text-[13px] text-ink-2">
-          Paid plans open once payments are set up. Until then every account stays on Free.
-        </p>
+        <p role="status" className="rounded-card bg-fill px-4 py-3 text-[13px] text-ink-2">{t("Paid plans open once payments are set up. Until then every account stays on Free.")}</p>
       ) : null}
 
       {billing && NOTICES[billing] ? (
         <p role="status" className="rounded-card bg-fill px-4 py-3 text-[13px] text-ink-2">
-          {NOTICES[billing]}
+          {t(NOTICES[billing])}
         </p>
       ) : null}
 
@@ -52,27 +57,26 @@ export default async function PricingPage({
               <div>
                 <div className="text-sm font-medium">{plan.name}</div>
                 <div className="mt-1 text-2xl font-semibold">
-                  {plan.priceMonthly === 0 ? "Free" : `$${plan.priceMonthly}`}
-                  {plan.priceMonthly ? <span className="text-sm font-normal text-ink-3"> / month</span> : null}
+                  {plan.priceMonthly === 0 ? t("Free") : `$${plan.priceMonthly}`}
+                  {plan.priceMonthly ? <span className="text-sm font-normal text-ink-3">{t("/ month")}</span> : null}
                 </div>
               </div>
               <ul className="flex flex-col gap-1.5 text-[13px] text-ink-2">
-                <li>{plan.monthlyRuns.toLocaleString()} runs a month</li>
-                <li>{formatBytes(Number(plan.storageBytes))} of stored files</li>
-                <li>{plan.knowledgeSources} Google Drive folder{plan.knowledgeSources === 1 ? "" : "s"}</li>
-                <li>Up to {plan.knowledgeFiles.toLocaleString()} indexed files</li>
+                <li>{t("{n} runs a month", { n: plan.monthlyRuns.toLocaleString() })}</li>
+                <li>{t("{size} of stored files", { size: fmtBytes(t, Number(plan.storageBytes)) })}</li>
+                <li>{t.n("{n} Google Drive folder|{n} Google Drive folders", plan.knowledgeSources)}</li>
+                <li>{t("Up to {n} indexed files", { n: plan.knowledgeFiles.toLocaleString() })}</li>
               </ul>
               <div className="mt-auto">
                 {current ? (
-                  <p className="text-[13px] text-ink-3">Your current plan</p>
+                  <p className="text-[13px] text-ink-3">{t("Your current plan")}</p>
                 ) : paid && configured ? (
-                  <ButtonAnchor href={`/api/billing/checkout?plan=${plan.id}`} size="sm">
-                    Choose {plan.name}
+                  <ButtonAnchor href={`/api/billing/checkout?plan=${plan.id}`} size="sm">{t("Choose {plan_name}", { plan_name: plan.name })}
                   </ButtonAnchor>
                 ) : plan.id === FREE_PLAN_ID ? (
-                  <p className="text-[13px] text-ink-3">Included</p>
+                  <p className="text-[13px] text-ink-3">{t("Included")}</p>
                 ) : (
-                  <p className="text-[13px] text-ink-3">Payments open soon</p>
+                  <p className="text-[13px] text-ink-3">{t("Payments open soon")}</p>
                 )}
               </div>
             </Card>
@@ -82,14 +86,12 @@ export default async function PricingPage({
 
       {person.stripeCustomerId ? (
         <section className="flex flex-col gap-2">
-          <SectionLabel>Billing</SectionLabel>
+          <SectionLabel>{t("Billing")}</SectionLabel>
           <div>
-            <ButtonAnchor href="/api/billing/portal" tone="secondary" size="sm">
-              Manage or cancel subscription
-            </ButtonAnchor>
+            <ButtonAnchor href="/api/billing/portal" tone="secondary" size="sm">{t("Manage or cancel subscription")}</ButtonAnchor>
           </div>
           {person.renewsAt ? (
-            <FootNote>Renews on {person.renewsAt.toLocaleDateString("en-GB")}.</FootNote>
+            <FootNote>{t("Renews on {date}.", { date: fmtFullDate(t, person.renewsAt) })}</FootNote>
           ) : null}
         </section>
       ) : null}

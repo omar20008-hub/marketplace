@@ -11,12 +11,14 @@ import { AttachButton, AttachmentList, useAttachments } from "./attachments";
 import { VoiceBar, VoiceButton, VoiceNotice, useVoice } from "./voice-input";
 import { appendTranscript } from "./voice";
 
+import { useT } from "@/i18n/client";
 function Send({ disabled }: { disabled: boolean }) {
+  const t = useT();
   const { pending } = useFormStatus();
   return (
     <button
       type="submit"
-      aria-label="Send"
+      aria-label={t("Send")}
       disabled={disabled || pending}
       className={clsx(
         "flex size-9 flex-none items-center justify-center rounded-full",
@@ -29,6 +31,7 @@ function Send({ disabled }: { disabled: boolean }) {
 }
 
 export function FollowUp({ threadId, waiting = false }: { threadId: string; waiting?: boolean }) {
+  const t = useT();
   const [text, setText] = useState("");
   const formRef = useRef<HTMLFormElement>(null);
   const sending = useRef(false);
@@ -59,7 +62,7 @@ export function FollowUp({ threadId, waiting = false }: { threadId: string; wait
           sending.current = false;
         }
       }}
-      className="flex flex-col rounded-composer border border-line bg-canvas py-2.5 pr-2.5 pl-3"
+      className="flex flex-col rounded-composer border border-line bg-canvas py-2.5 pe-2.5 ps-3"
     >
       <input type="hidden" name="threadId" value={threadId} />
       {voice.state.phase !== "idle" ? (
@@ -81,7 +84,7 @@ export function FollowUp({ threadId, waiting = false }: { threadId: string; wait
             formRef.current?.requestSubmit();
           }
         }}
-        placeholder="Ask a follow-up or change the inputs…"
+        placeholder={t("Ask a follow-up or change the inputs…")}
         className="max-h-32 min-h-9 flex-1 resize-none bg-transparent py-1.5 text-[15px] placeholder:text-ink-3 focus:outline-none"
       />
       <Send disabled={(!text.trim() && attachments.items.length === 0) || waiting || attachments.uploading} />

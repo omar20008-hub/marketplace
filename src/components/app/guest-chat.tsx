@@ -8,6 +8,8 @@ import { isSendKey } from "./send-key";
 import { VoiceBar, VoiceButton, VoiceNotice, useVoice } from "./voice-input";
 import { appendTranscript } from "./voice";
 
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/core";
 type Message = { role: "USER" | "ASSISTANT"; body: string };
 
 function randomId() {
@@ -32,6 +34,7 @@ export function GuestChat({
   className?: string;
   suggestions?: string[];
 }) {
+  const t = useT();
   const [sessionId] = useState(randomId);
   const [messages, setMessages] = useState<Message[]>([]);
   const [text, setText] = useState("");
@@ -80,13 +83,13 @@ export function GuestChat({
           body:
             response.ok && data.output
               ? data.output
-              : (data.error ?? "Something went wrong. Please try again."),
+              : (data.error ?? msg("Something went wrong. Please try again.")),
         },
       ]);
     } catch {
       setMessages((prev) => [
         ...prev,
-        { role: "ASSISTANT", body: "Something went wrong. Please try again." },
+        { role: "ASSISTANT", body: msg("Something went wrong. Please try again.") },
       ]);
     } finally {
       setPending(false);
@@ -101,17 +104,17 @@ export function GuestChat({
             message.role === "USER" ? (
               <div
                 key={index}
-                className="self-end rounded-card rounded-br-[6px] bg-fill px-4 py-2.5 text-[15px]"
+                className="self-end rounded-card rounded-ee-[6px] bg-fill px-4 py-2.5 text-[15px]"
               >
                 {message.body}
               </div>
             ) : (
               <p key={index} className="text-[15px] leading-relaxed">
-                {message.body}
+                {t(message.body)}
               </p>
             ),
           )}
-          {pending ? <p className="text-[15px] text-ink-3">Thinking…</p> : null}
+          {pending ? <p className="text-[15px] text-ink-3">{t("Thinking…")}</p> : null}
         </div>
       ) : null}
 
@@ -122,7 +125,7 @@ export function GuestChat({
           void send(text);
         }}
       >
-        <div className="rounded-composer border border-line bg-canvas py-4 pr-3 pb-3 pl-5 shadow-[0_4px_24px_rgba(0,0,0,0.05)]">
+        <div className="rounded-composer border border-line bg-canvas py-4 pe-3 pb-3 ps-5 shadow-[0_4px_24px_rgba(0,0,0,0.05)]">
           <textarea
             dir="auto"
             rows={1}
@@ -139,7 +142,7 @@ export function GuestChat({
                 formRef.current?.requestSubmit();
               }
             }}
-            placeholder="Ask anything, or describe a task…"
+            placeholder={t("Ask anything, or describe a task…")}
             className="max-h-48 w-full resize-none bg-transparent text-base leading-7 placeholder:text-ink-3 focus:outline-none"
           />
           {voice.state.phase !== "idle" ? (
@@ -151,7 +154,7 @@ export function GuestChat({
             {voice.supported ? <VoiceButton onStart={voice.start} /> : null}
             <button
               type="submit"
-              aria-label="Send"
+              aria-label={t("Send")}
               disabled={!text.trim() || pending}
               className={clsx(
                 "flex size-9 items-center justify-center rounded-full",
@@ -172,7 +175,7 @@ export function GuestChat({
               key={suggestion}
               type="button"
               onClick={() => void send(suggestion)}
-              className="flex h-[46px] items-center gap-3.5 rounded-[12px] px-3 text-left text-[15px] text-ink-2 hover:bg-fill"
+              className="flex h-[46px] items-center gap-3.5 rounded-[12px] px-3 text-start text-[15px] text-ink-2 hover:bg-fill"
             >
               <Sparkles size={17} strokeWidth={1.8} className="flex-none text-ink-3" />
               <span className="truncate">{suggestion}</span>
@@ -181,14 +184,7 @@ export function GuestChat({
         </div>
       ) : null}
 
-      <p className="mt-6 text-center text-xs text-ink-3">
-        You’re browsing as a guest — this conversation is not saved and ends
-        when you close this tab.{" "}
-        <Link href="/login" className="text-link hover:text-link-strong">
-          Log in
-        </Link>{" "}
-        to run products you own and keep your history.
-      </p>
+      <p className="mt-6 text-center text-xs text-ink-3">{t.rich("You’re browsing as a guest — this conversation is not saved and ends when you close this tab. {link} to run products you own and keep your history.", { link: <Link href="/login" className="text-link hover:text-link-strong">{t("Log in")}</Link> })}</p>
     </div>
   );
 }

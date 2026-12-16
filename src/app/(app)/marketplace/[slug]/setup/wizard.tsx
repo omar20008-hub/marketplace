@@ -18,6 +18,7 @@ import {
 import { activate, type ActivateState } from "@/server/install-actions";
 import { isScheduled } from "@/lib/invocation-mode";
 
+import { useT } from "@/i18n/client";
 export type SetupRequirement = {
   id: string;
   kind: "MODEL" | "CONNECTION" | "STORAGE";
@@ -68,6 +69,7 @@ export function SetupWizard({
   /** Present when the product searches the user's own files. */
   knowledge: KnowledgeSetup | null;
 }) {
+  const t = useT();
   // The files step sits right after Connections, only for a product that has one.
   const steps: string[] = knowledge
     ? ["Connections", "Your files", "Defaults", "Where results go", "Review"]
@@ -97,13 +99,11 @@ export function SetupWizard({
         <input type="hidden" name="productId" value={product.id} />
 
         <header className="flex items-center justify-between gap-3 px-6 pt-5 pb-3">
-          <h1 className="text-base font-medium">
-            Activate {product.title}{" "}
-            <span className="font-normal text-ink-3">· v{product.version}</span>
+          <h1 className="text-base font-medium">{t.rich("Activate {product_title} {span}", { product_title: product.title, span: <span className="font-normal text-ink-3">· v{product.version}</span> })}
           </h1>
           <Link
             href={`/marketplace/${product.slug}`}
-            aria-label="Close"
+            aria-label={t("Close")}
             className="flex size-8 items-center justify-center rounded-full text-ink-2 hover:bg-fill"
           >
             <X size={18} strokeWidth={1.8} />
@@ -113,7 +113,7 @@ export function SetupWizard({
         <nav className="flex gap-1 overflow-x-auto px-6 pb-3">
           {steps.map((label, index) => (
             <button
-              key={label}
+              key=              {t(label)}
               type="button"
               onClick={() => setStep(index)}
               className={clsx(
@@ -151,20 +151,15 @@ export function SetupWizard({
               <div>
                 <p className="text-sm font-medium">
                   {left === 0
-                    ? "Everything is connected"
+                    ? t("Everything is connected")
                     : `${left} connection${left > 1 ? "s" : ""} left before you can run`}
                 </p>
-                <p className="mt-1 text-[13px] leading-relaxed text-ink-2">
-                  The platform already provides the AI model and file access. Only
-                  the connections below are tied to your own account.
-                </p>
+                <p className="mt-1 text-[13px] leading-relaxed text-ink-2">{t("The platform already provides the AI model and file access. Only the connections below are tied to your own account.")}</p>
               </div>
 
               {platform.length > 0 ? (
                 <div>
-                  <SectionLabel className="text-ink-3">
-                    Provided by the platform — nothing to do
-                  </SectionLabel>
+                  <SectionLabel className="text-ink-3">{t("Provided by the platform — nothing to do")}</SectionLabel>
                   <div className="mt-2.5 flex flex-col gap-2">
                     {platform.map((requirement) => (
                       <Card
@@ -182,18 +177,16 @@ export function SetupWizard({
                           </div>
                           <div className="mt-0.5 text-xs text-ink-3">
                             {requirement.kind === "MODEL"
-                              ? "Included in your plan. Picking a specific model would spend credits."
+                              ? t("Included in your plan. Picking a specific model would spend credits.")
                               : requirement.providedBy === "PLATFORM_OR_OWN"
-                                ? "Platform connection · you can switch to your own account"
-                                : "Platform connection · no action needed"}
+                                ? t("Platform connection · you can switch to your own account")
+                                : t("Platform connection · no action needed")}
                           </div>
                         </div>
                         {requirement.providedBy === "PLATFORM_OR_OWN" ? (
-                          <Link href="/tuning?tab=connectors" className="text-[13px]">
-                            Use my account
-                          </Link>
+                          <Link href="/tuning?tab=connectors" className="text-[13px]">{t("Use my account")}</Link>
                         ) : null}
-                        <Badge tone="ready">Ready</Badge>
+                        <Badge tone="ready">{t("Ready")}</Badge>
                       </Card>
                     ))}
                   </div>
@@ -202,9 +195,7 @@ export function SetupWizard({
 
               {mine.length > 0 ? (
                 <div>
-                  <SectionLabel className="text-ink-3">
-                    Needs your account
-                  </SectionLabel>
+                  <SectionLabel className="text-ink-3">{t("Needs your account")}</SectionLabel>
                   <div className="mt-2.5 flex flex-col gap-2">
                     {mine.map((requirement) => {
                       const done = requirement.connected || filled[requirement.id];
@@ -220,15 +211,13 @@ export function SetupWizard({
                               </div>
                               <div className="mt-0.5 text-xs leading-snug text-ink-3">
                                 {done
-                                  ? `Connected${requirement.accountRef ? ` · ${requirement.accountRef}` : ""}. Revoke any time from Connectors.`
-                                  : "Used on your behalf while a run needs it. Revoke any time from Connectors."}
+                                  ? t("Connected{name}. Revoke any time from Connectors.", { name: requirement.accountRef ? ` · ${requirement.accountRef}` : "" })
+                                  : t("Used on your behalf while a run needs it. Revoke any time from Connectors.")}
                               </div>
                             </div>
                             {done ? (
                               <Badge tone="ready">
-                                <Check size={12} strokeWidth={2.4} />
-                                Connected
-                              </Badge>
+                                <Check size={12} strokeWidth={2.4} />{t("Connected")}</Badge>
                             ) : requirement.connectUrl ? (
                               <div className="flex flex-wrap items-center justify-end gap-3">
                                 {/* A sign-in that also takes a pasted token (Facebook): the
@@ -242,12 +231,10 @@ export function SetupWizard({
                                         openForm === requirement.id ? null : requirement.id,
                                       )
                                     }
-                                  >
-                                    Use an access token instead
-                                  </button>
+                                  >{t("Use an access token instead")}</button>
                                 ) : null}
                                 <ButtonAnchor href={requirement.connectUrl} size="sm">
-                                  {requirement.connectLabel}
+                                  {t(requirement.connectLabel)}
                                 </ButtonAnchor>
                               </div>
                             ) : (
@@ -259,9 +246,7 @@ export function SetupWizard({
                                     openForm === requirement.id ? null : requirement.id,
                                   )
                                 }
-                              >
-                                Connect
-                              </Button>
+                              >{t("Connect")}</Button>
                             )}
                           </div>
 
@@ -271,10 +256,7 @@ export function SetupWizard({
                           {openForm === requirement.id && !requirement.connected ? (
                             <div className="mt-3 flex flex-col gap-3 border-t border-selected pt-3">
                               {requirement.fields.length === 0 ? (
-                                <p className="text-[13px] text-ink-2">
-                                  This connection needs a sign-in flow that the
-                                  platform does not offer yet.
-                                </p>
+                                <p className="text-[13px] text-ink-2">{t("This connection needs a sign-in flow that the platform does not offer yet.")}</p>
                               ) : (
                                 requirement.fields.map((field) => (
                                   <label
@@ -284,9 +266,7 @@ export function SetupWizard({
                                     <span className="text-[13px] font-medium">
                                       {field.label}
                                       {field.required ? (
-                                        <span className="ml-1 font-normal text-ink-3">
-                                          · required
-                                        </span>
+                                        <span className="ms-1 font-normal text-ink-3">{t("· required")}</span>
                                       ) : null}
                                     </span>
                                     <Input
@@ -310,11 +290,7 @@ export function SetupWizard({
                                   </label>
                                 ))
                               )}
-                              <FootNote>
-                                Stored encrypted and injected only at the moment a
-                                run needs it. Products never contain secrets, and
-                                creators can never see yours.
-                              </FootNote>
+                              <FootNote>{t("Stored encrypted and injected only at the moment a run needs it. Products never contain secrets, and creators can never see yours.")}</FootNote>
                             </div>
                           ) : null}
                         </Card>
@@ -329,25 +305,16 @@ export function SetupWizard({
           {knowledge ? (
             <div className={step === at("Your files") ? "" : "hidden"}>
               <div className="flex flex-col gap-3">
-                <SectionLabel>Your files</SectionLabel>
-                <p className="text-[13px] leading-relaxed text-ink-2">
-                  Pick the Google Drive folder this should answer from. The
-                  platform reads it (read-only) and keeps it up to date: a file
-                  you add or change shows up here within moments. Subfolders are
-                  included.
-                </p>
+                <SectionLabel>{t("Your files")}</SectionLabel>
+                <p className="text-[13px] leading-relaxed text-ink-2">{t("Pick the Google Drive folder this should answer from. The platform reads it (read-only) and keeps it up to date: a file you add or change shows up here within moments. Subfolders are included.")}</p>
                 {knowledge.connected ? (
                   <>
                     <p className="text-xs text-ink-3">
-                      Connected{knowledge.accountRef ? ` · ${knowledge.accountRef}` : ""}
+                      {t("Connected")}{knowledge.accountRef ? ` · ${knowledge.accountRef}` : ""}
                     </p>
                     <input type="hidden" name="knowledgeFolderId" value={folder?.id ?? ""} />
                     <FolderPicker value={folder} onChange={setFolder} />
-                    <FootNote>
-                      You can skip this and choose a folder later from My
-                      workspace — until then the assistant will say it has no
-                      files to read.
-                    </FootNote>
+                    <FootNote>{t("You can skip this and choose a folder later from My workspace — until then the assistant will say it has no files to read.")}</FootNote>
                   </>
                 ) : (
                   <Card className="flex flex-wrap items-center gap-3 p-3">
@@ -355,14 +322,11 @@ export function SetupWizard({
                       GD
                     </span>
                     <div className="min-w-0 flex-1">
-                      <div className="text-sm font-medium">Google Suite</div>
-                      <div className="mt-0.5 text-xs leading-snug text-ink-3">
-                        Read access to the folder you choose, for indexing, and access to the
-                        Sheets, Docs and Slides you work with. Revoke any time from Connectors.
-                      </div>
+                      <div className="text-sm font-medium">{t("Google Suite")}</div>
+                      <div className="mt-0.5 text-xs leading-snug text-ink-3">{t("Read access to the folder you choose, for indexing, and access to the Sheets, Docs and Slides you work with. Revoke any time from Connectors.")}</div>
                     </div>
                     <ButtonAnchor href={knowledge.connectUrl} size="sm">
-                      {knowledge.connectLabel}
+                      {t(knowledge.connectLabel)}
                     </ButtonAnchor>
                   </Card>
                 )}
@@ -372,33 +336,25 @@ export function SetupWizard({
 
           <div className={step === at("Defaults") ? "" : "hidden"}>
             <div className="flex flex-col gap-3">
-              <SectionLabel>Defaults</SectionLabel>
-              <p className="text-[13px] leading-relaxed text-ink-2">
-                Every input this product declares is asked for at run time, so
-                there is nothing to fix up front. The model stays on{" "}
-                <span className="font-medium text-ink">auto</span>, which is
-                included in your plan — choosing a specific one spends credits.
-              </p>
+              <SectionLabel>{t("Defaults")}</SectionLabel>
+              <p className="text-[13px] leading-relaxed text-ink-2">{t.rich("Every input this product declares is asked for at run time, so there is nothing to fix up front. The model stays on {span}, which is included in your plan — choosing a specific one spends credits.", { span: <span className="font-medium text-ink">{t("auto")}</span> })}</p>
               <Card className="flex items-center gap-3 p-3">
                 <Sparkles size={17} strokeWidth={1.8} className="text-ink-2" />
-                <span className="flex-1 text-sm">Model</span>
-                <Badge tone="platform">Auto · included</Badge>
+                <span className="flex-1 text-sm">{t("Model")}</span>
+                <Badge tone="platform">{t("Auto · included")}</Badge>
               </Card>
 
               {isScheduled(product.invocationMode) ? (
                 <Card className="flex flex-col gap-2 p-3">
                   <label className="flex flex-col gap-1.5">
-                    <span className="text-[13px] font-medium">Schedule</span>
+                    <span className="text-[13px] font-medium">{t("Schedule")}</span>
                     <Input
                       name="schedule"
                       type="text"
                       autoComplete="off"
                       placeholder="0 9 * * *"
                     />
-                    <span className="text-xs text-ink-3">
-                      A cron expression for when this runs on its own. Leave blank
-                      to use the product&apos;s own default schedule.
-                    </span>
+                    <span className="text-xs text-ink-3">{t("A cron expression for when this runs on its own. Leave blank to use the product's own default schedule.")}</span>
                   </label>
                 </Card>
               ) : null}
@@ -407,7 +363,7 @@ export function SetupWizard({
 
           <div className={step === at("Where results go") ? "" : "hidden"}>
             <div className="flex flex-col gap-3">
-              <SectionLabel>Where results go</SectionLabel>
+              <SectionLabel>{t("Where results go")}</SectionLabel>
               <div className="flex flex-col gap-2">
                 {backends.map((backend, index) => (
                   <label
@@ -422,20 +378,17 @@ export function SetupWizard({
                       className="accent-ink"
                     />
                     <span className="flex-1 text-sm">{backend.label}</span>
-                    {index === 0 ? <Badge tone="platform">Default</Badge> : null}
+                    {index === 0 ? <Badge tone="platform">{t("Default")}</Badge> : null}
                   </label>
                 ))}
               </div>
-              <FootNote>
-                Only destinations with a working adapter are listed. The rest are
-                not offered until they exist.
-              </FootNote>
+              <FootNote>{t("Only destinations with a working adapter are listed. The rest are not offered until they exist.")}</FootNote>
             </div>
           </div>
 
           <div className={step === at("Review") ? "" : "hidden"}>
             <div className="flex flex-col gap-3">
-              <SectionLabel>Review</SectionLabel>
+              <SectionLabel>{t("Review")}</SectionLabel>
               <ul className="flex flex-col gap-2 text-sm">
                 {requirements.map((requirement) => {
                   const done =
@@ -449,53 +402,45 @@ export function SetupWizard({
                     >
                       <span>{requirement.label}</span>
                       <Badge tone={done ? "ready" : "partial"}>
-                        {done ? "Ready" : "Not connected"}
+                        {done ? t("Ready") : t("Not connected")}
                       </Badge>
                     </li>
                   );
                 })}
                 {knowledge ? (
                   <li className="flex items-center justify-between gap-3 border-b border-selected pb-2">
-                    <span>Your files{folder ? ` · ${folder.name}` : ""}</span>
+                    <span>{t("Your files")}{folder ? ` · ${folder.name}` : ""}</span>
                     <Badge tone={folder ? "ready" : "partial"}>
-                      {folder ? "Folder chosen" : "Choose later"}
+                      {folder ? t("Folder chosen") : t("Choose later")}
                     </Badge>
                   </li>
                 ) : null}
               </ul>
-              <FootNote>
-                Adding pins you to v{product.version}. You choose when to upgrade.
-              </FootNote>
+              <FootNote>{t("Adding pins you to v{product_version}. You choose when to upgrade.", { product_version: product.version })}</FootNote>
             </div>
           </div>
 
           {state.error ? (
-            <p className="mt-4 text-[13px] text-danger-ink">{state.error}</p>
+            <p className="mt-4 text-[13px] text-danger-ink">{t(state.error)}</p>
           ) : null}
         </div>
 
         <footer className="flex flex-wrap items-center gap-3 border-t border-selected px-6 py-4">
-          <p className="min-w-0 flex-1 text-xs text-ink-3">
-            You can leave now — it stays in My Agents as Partially ready.
-          </p>
+          <p className="min-w-0 flex-1 text-xs text-ink-3">{t("You can leave now — it stays in My Agents as Partially ready.")}</p>
           <ButtonLink
             href={`/marketplace/${product.slug}`}
             tone="secondary"
             size="sm"
-          >
-            Later
-          </ButtonLink>
+          >{t("Later")}</ButtonLink>
           {step < steps.length - 1 ? (
-            <Button type="button" size="sm" onClick={() => setStep(step + 1)}>
-              Next
-            </Button>
+            <Button type="button" size="sm" onClick={() => setStep(step + 1)}>{t("Next")}</Button>
           ) : (
             <Button type="submit" size="sm" disabled={pending}>
               {pending
-                ? "Activating…"
+                ? t("Activating…")
                 : left === 0
-                  ? "Activate"
-                  : `Activate — ${left} left`}
+                  ? t("Activate")
+                  : t("Activate — {n} left", { n: left })}
             </Button>
           )}
         </footer>

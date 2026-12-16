@@ -5,8 +5,10 @@ import { currentUser } from "@/lib/auth";
 import { Badge } from "@/components/ds";
 import { ProductGlyph } from "@/components/app/product-glyph";
 import { readinessFor, type Readiness } from "@/lib/readiness";
-import { invocationModeLabel } from "@/lib/invocation-mode";
+import { MODE_TEXT, invocationModeKeys } from "@/lib/invocation-mode";
 
+import { getT } from "@/i18n/server";
+import { msg } from "@/i18n/core";
 export type Search = {
   tab?: string;
   q?: string;
@@ -16,7 +18,7 @@ export type Search = {
   ready?: string;
 };
 
-const SORTS = ["Featured", "Trending", "New", "Top rated"] as const;
+const SORTS = [msg("Featured"), msg("Trending"), msg("New"), msg("Top rated")] as const;
 
 function compactRuns(runs: number) {
   return runs >= 1000 ? `${(runs / 1000).toFixed(1)}k` : `${runs}`;
@@ -24,6 +26,7 @@ function compactRuns(runs: number) {
 
 /** The "Discover" view of Tuning: every agent a person may add. */
 export async function DiscoverView({ params }: { params: Search }) {
+  const t = await getT();
   // No requireUser(): a guest may browse the whole catalogue. What changes
   // below is only which of it reads as "ready" for them specifically —
   // nothing here is owned, connected or metered without an account, so an
@@ -126,7 +129,7 @@ export async function DiscoverView({ params }: { params: Search }) {
           <input
             name="q"
             defaultValue={params.q}
-            placeholder="Search products, use cases, integrations"
+            placeholder={t("Search products, use cases, integrations")}
             className="min-w-0 flex-1 bg-transparent text-sm placeholder:text-ink-3 focus:outline-none"
           />
         </form>
@@ -134,7 +137,7 @@ export async function DiscoverView({ params }: { params: Search }) {
       </header>
 
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-        <div className="flex min-w-0 flex-1 flex-col gap-4 px-5 pt-3 pb-10 lg:pr-7">
+        <div className="flex min-w-0 flex-1 flex-col gap-4 px-5 pt-3 pb-10 lg:pe-7">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex gap-1 text-sm">
               {SORTS.map((option) => {
@@ -144,7 +147,7 @@ export async function DiscoverView({ params }: { params: Search }) {
                 next.set("sort", option);
                 return (
                   <Link
-                    key={option}
+                    key=                    {t(option)}
                     href={`/tuning?${next}`}
                     className={
                       option === sort
@@ -158,26 +161,24 @@ export async function DiscoverView({ params }: { params: Search }) {
               })}
             </div>
             <span className="text-[13px] text-ink-3">
-              {shown.length} result{shown.length === 1 ? "" : "s"} · sorted{" "}
-              {sort === "Featured" ? "editorially" : sort.toLowerCase()}
+              {t.n("{n} result|{n} results", shown.length)} ·{" "}
+              {sort === "Featured" ? t("sorted editorially") : t("sorted {by}", { by: t(sort.toLowerCase()) })}
             </span>
           </div>
 
           {ready.length > 0 ? (
-            <Section title="Ready with your accounts" items={ready} installedIds={installedIds} />
+            <Section title={t("Ready with your accounts")} items={ready} installedIds={installedIds} />
           ) : null}
           {rest.length > 0 ? (
             <Section
-              title="Needs setup or a plan change"
+              title={t("Needs setup or a plan change")}
               items={rest}
               installedIds={installedIds}
             />
           ) : null}
 
           {shown.length === 0 ? (
-            <p className="py-16 text-center text-sm text-ink-3">
-              Nothing matches those filters.
-            </p>
+            <p className="py-16 text-center text-sm text-ink-3">{t("Nothing matches those filters.")}</p>
           ) : null}
         </div>
       </div>
@@ -185,7 +186,7 @@ export async function DiscoverView({ params }: { params: Search }) {
   );
 }
 
-function Section({
+async function Section({
   title,
   items,
   installedIds,
@@ -210,6 +211,7 @@ function Section({
   }[];
   installedIds: Set<string>;
 }) {
+  const t = await getT();
   return (
     <section className="flex flex-col gap-1">
       <h2 className="mt-1 text-[15px] font-semibold">{title}</h2>
@@ -225,9 +227,9 @@ function Section({
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-[15px] font-medium">{product.title}</span>
                 <Badge tone={installedIds.has(product.id) ? "neutral" : readiness.tone}>
-                  {installedIds.has(product.id) ? "Added" : readiness.label}
+                  {installedIds.has(product.id) ? t("Added") : readiness.label}
                 </Badge>
-                <Badge tone="platform">{invocationModeLabel(product.invocationMode)}</Badge>
+                <Badge tone="platform">{invocationModeKeys(product.invocationMode).map((mode) => t(MODE_TEXT[mode])).join(" + ")}</Badge>
               </div>
               <p className="text-[13px] leading-snug text-ink-2">{product.summary}</p>
               <p className="mt-[3px] text-xs text-ink-3">
@@ -243,7 +245,7 @@ function Section({
               </p>
             </div>
             <span className="flex size-8 flex-none items-center justify-center rounded-full text-ink-3 group-hover:bg-fill group-hover:text-ink">
-              <ArrowUpRight size={17} strokeWidth={1.8} />
+              <ArrowUpRight size={17} strokeWidth={1.8} className="rtl:-scale-x-100" />
             </span>
           </Link>
         ))}

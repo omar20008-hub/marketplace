@@ -1,9 +1,11 @@
 import { Button, Card, FootNote, Input, SectionLabel } from "@/components/ds";
 import { credentialLabel, PLATFORM_HELD_CREDENTIALS } from "@/lib/credentials";
 import { platformKeyStatus } from "@/lib/platform-secrets";
-import { formatDate } from "@/lib/readiness";
+
 import { setPlatformKey } from "@/server/admin-actions";
 
+import { getT } from "@/i18n/server";
+import { fmtDate } from "@/i18n/format";
 /**
  * The keys the platform supplies to every product (see PLATFORM_HELD_CREDENTIALS).
  * A key is written here and never shown again: the screen says where it comes from,
@@ -18,6 +20,7 @@ export async function PlatformKeys({
   error?: string;
   errorType?: string;
 }) {
+  const t = await getT();
   const types = [...PLATFORM_HELD_CREDENTIALS];
   const statuses = await Promise.all(types.map((type) => platformKeyStatus(type)));
 
@@ -29,11 +32,8 @@ export async function PlatformKeys({
 
   return (
     <div className="mt-5 flex flex-col gap-4">
-      <SectionLabel>Platform keys</SectionLabel>
-      <FootNote>
-        Products use these keys without the person connecting anything. The value is
-        encrypted when saved and is never shown again.
-      </FootNote>
+      <SectionLabel>{t("Platform keys")}</SectionLabel>
+      <FootNote>{t("Products use these keys without the person connecting anything. The value is encrypted when saved and is never shown again.")}</FootNote>
 
       {types.map((type, index) => {
         const status = statuses[index];
@@ -44,8 +44,8 @@ export async function PlatformKeys({
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <div className="text-sm font-medium">{credentialLabel(type)}</div>
               <div className="text-xs text-ink-3">
-                {sourceText[status.source]}
-                {status.updatedAt ? ` · saved ${formatDate(status.updatedAt)}` : ""}
+                {t(sourceText[status.source])}
+                {status.updatedAt ? ` · ${t("saved {date}", { date: fmtDate(t, status.updatedAt) })}` : ""}
               </div>
             </div>
 
@@ -55,20 +55,16 @@ export async function PlatformKeys({
                 name="apiKey"
                 type="password"
                 autoComplete="off"
-                placeholder={status.source === "stored" ? "Paste a new key to replace it" : "Paste the key"}
+                placeholder={status.source === "stored" ? t("Paste a new key to replace it") : t("Paste the key")}
                 className="min-w-0 flex-1"
                 required
               />
-              <Button type="submit" size="sm">
-                Save key
-              </Button>
+              <Button type="submit" size="sm">{t("Save key")}</Button>
             </form>
 
-            {isSaved ? <p className="text-[13px] text-ink-2">Saved.</p> : null}
+            {isSaved ? <p className="text-[13px] text-ink-2">{t("Saved.")}</p> : null}
             {isInvalid ? (
-              <p className="text-[13px] text-danger-ink">
-                That does not look like a key. Paste the whole key, with no spaces.
-              </p>
+              <p className="text-[13px] text-danger-ink">{t("That does not look like a key. Paste the whole key, with no spaces.")}</p>
             ) : null}
           </Card>
         );

@@ -1,14 +1,17 @@
 import { Card, FootNote, SectionLabel } from "@/components/ds";
 import { prisma } from "@/lib/db";
-import { formatDate } from "@/lib/readiness";
+
 import { AUTO_INSTALL_STATUS_KEY, type AutoInstallStatus } from "@/server/auto-install";
 import { N8N_STATUS_KEY, type N8nApiStatus } from "@/server/n8n-canary";
 
+import { getT } from "@/i18n/server";
+import { fmtDate } from "@/i18n/format";
 /**
  * The state of the connection to n8n as the hourly check last saw it. When it is not
  * "ok", new people do not get their products until it is, and this says so.
  */
 export async function HealthAdmin() {
+  const t = await getT();
   const [row, installRow] = await Promise.all([
     prisma.platformStatus.findUnique({ where: { key: N8N_STATUS_KEY } }),
     prisma.platformStatus.findUnique({ where: { key: AUTO_INSTALL_STATUS_KEY } }),
@@ -26,31 +29,30 @@ export async function HealthAdmin() {
 
   return (
     <div className="mt-5 flex flex-col gap-4">
-      <SectionLabel>n8n connection</SectionLabel>
+      <SectionLabel>{t("n8n connection")}</SectionLabel>
       {status ? (
         <Card className="flex flex-col gap-2 p-4">
           <div className="text-sm font-medium">{status.state}</div>
-          <FootNote>{text[status.state]}</FootNote>
+          <FootNote>{t(text[status.state])}</FootNote>
           <FootNote>
-            Since {formatDate(new Date(status.since))} · last checked {formatDate(new Date(status.checkedAt))}
-            {status.state === "ok" ? ` · ${status.caughtUp} missed install(s) given in the last check` : ""}
+            {t("Since {since} · last checked {checked}", { since: fmtDate(t, new Date(status.since)), checked: fmtDate(t, new Date(status.checkedAt)) })}
+            {status.state === "ok" ? ` · ${t.n("{n} missed install given in the last check|{n} missed installs given in the last check", status.caughtUp)}` : ""}
           </FootNote>
         </Card>
       ) : (
-        <FootNote>No check has run yet. It runs hourly from the scheduler on the server.</FootNote>
+        <FootNote>{t("No check has run yet. It runs hourly from the scheduler on the server.")}</FootNote>
       )}
 
-      <SectionLabel>Latest automatic installs</SectionLabel>
+      <SectionLabel>{t("Latest automatic installs")}</SectionLabel>
       {installs ? (
         <Card className="flex flex-col gap-2 p-4">
           <div className="text-sm font-medium">
-            {installs.installed} installed · {installs.refused} refused
-          </div>
-          <FootNote>Last attempt {formatDate(new Date(installs.at))}</FootNote>
-          {installs.lastError ? <FootNote>Latest refusal: {installs.lastError}</FootNote> : null}
+            {t("{installs_installed} installed · {installs_refused} refused", { installs_installed: installs.installed, installs_refused: installs.refused })}</div>
+          <FootNote>{t("Last attempt {at}", { at: fmtDate(t, new Date(installs.at)) })}</FootNote>
+          {installs.lastError ? <FootNote>{t("Latest refusal: {installs_lastError}", { installs_lastError: installs.lastError })}</FootNote> : null}
         </Card>
       ) : (
-        <FootNote>No automatic install has run yet.</FootNote>
+        <FootNote>{t("No automatic install has run yet.")}</FootNote>
       )}
     </div>
   );

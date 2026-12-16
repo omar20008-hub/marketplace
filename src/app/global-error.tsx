@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 
+import { useT } from "@/i18n/client";
 /**
  * The last resort: a failure in the root layout itself.
  *
@@ -18,6 +19,7 @@ export default function GlobalError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const t = useT();
   useEffect(() => {
     console.error(error);
   }, [error]);
@@ -39,9 +41,7 @@ export default function GlobalError({
         }}
       >
         <div style={{ maxWidth: "32rem" }}>
-          <h1 style={{ fontSize: "1rem", fontWeight: 500, margin: 0 }}>
-            Builder could not start
-          </h1>
+          <h1 style={{ fontSize: "1rem", fontWeight: 500, margin: 0 }}>{t("Builder could not start")}</h1>
           <p
             style={{
               fontSize: "0.85rem",
@@ -49,10 +49,7 @@ export default function GlobalError({
               color: "#555555",
               marginTop: "0.5rem",
             }}
-          >
-            This is a failure in the application shell rather than in one page,
-            so there is nothing on this screen to go back to. Reloading is safe.
-          </p>
+          >{t("This is a failure in the application shell rather than in one page, so there is nothing on this screen to go back to. Reloading is safe.")}</p>
 
           <button
             type="button"
@@ -69,9 +66,7 @@ export default function GlobalError({
               fontWeight: 500,
               cursor: "pointer",
             }}
-          >
-            Reload
-          </button>
+          >{t("Reload")}</button>
 
           {error.digest ? (
             <p
@@ -81,8 +76,7 @@ export default function GlobalError({
                 fontSize: "0.72rem",
                 color: "#777777",
               }}
-            >
-              reference {error.digest}
+            >{t("reference {error_digest}", { error_digest: error.digest })}
             </p>
           ) : null}
         </div>

@@ -9,6 +9,7 @@ import {
   type DecisionState,
 } from "@/server/admin-actions";
 
+import { useT } from "@/i18n/client";
 /**
  * A reason is required before any of the three buttons will submit, because
  * every decision goes to the audit log with the reviewer's name against it.
@@ -26,6 +27,7 @@ export function DecisionPanel({
   submissionId: string;
   hasBlocker: boolean;
 }) {
+  const t = useT();
   const [reason, setReason] = useState("");
   const ready = reason.trim().length > 0;
 
@@ -42,13 +44,13 @@ export function DecisionPanel({
     <form className="flex flex-col gap-3">
       <input type="hidden" name="submissionId" value={submissionId} />
 
-      <Field label="Reason" required>
+      <Field label={t("Reason")} required>
         <Textarea
           name="reason"
           rows={3}
           value={reason}
           onChange={(event) => setReason(event.target.value)}
-          placeholder="Tell the creator exactly what to change…"
+          placeholder={t("Tell the creator exactly what to change…")}
         />
       </Field>
 
@@ -59,9 +61,7 @@ export function DecisionPanel({
           tone={ready ? "secondary" : "quiet"}
           size="sm"
           disabled={!ready}
-        >
-          Request changes
-        </Button>
+        >{t("Request changes")}</Button>
         <Button
           type="submit"
           formAction={approveAction}
@@ -70,11 +70,11 @@ export function DecisionPanel({
           disabled={!ready || hasBlocker || approvePending}
           title={
             hasBlocker
-              ? "A blocker has to be fixed by the creator; it cannot be approved through."
+              ? t("A blocker has to be fixed by the creator; it cannot be approved through.")
               : undefined
           }
         >
-          {approvePending ? "Publishing…" : "Approve & publish"}
+          {approvePending ? t("Publishing…") : t("Approve & publish")}
         </Button>
         <Button
           type="submit"
@@ -83,15 +83,15 @@ export function DecisionPanel({
           size="sm"
           disabled={!ready || rejectPending}
         >
-          {rejectPending ? "Rejecting…" : "Reject"}
+          {rejectPending ? t("Rejecting…") : t("Reject")}
         </Button>
       </div>
 
       {approveState.error ? (
-        <p className="text-[13px] text-danger-ink">{approveState.error}</p>
+        <p className="text-[13px] text-danger-ink">{t(approveState.error)}</p>
       ) : null}
       {rejectState.error ? (
-        <p className="text-[13px] text-danger-ink">{rejectState.error}</p>
+        <p className="text-[13px] text-danger-ink">{t(rejectState.error)}</p>
       ) : null}
     </form>
   );

@@ -24,7 +24,7 @@ export default function PrivacyPage() {
 
       <section className="mb-8">
         <h2 className="mb-2 text-xl font-semibold">2. البيانات التي نجمعها</h2>
-        <ul className="list-disc space-y-2 pr-6">
+        <ul className="list-disc space-y-2 pe-6">
           <li>
             <strong>بيانات الحساب:</strong> الاسم والبريد الإلكتروني عند تسجيل الدخول بحساب
             Google.
@@ -50,7 +50,7 @@ export default function PrivacyPage() {
 
       <section className="mb-8">
         <h2 className="mb-2 text-xl font-semibold">3. كيف نستخدم البيانات</h2>
-        <ul className="list-disc space-y-2 pr-6">
+        <ul className="list-disc space-y-2 pe-6">
           <li>تشغيل المساعد والأدوات التي تفعّلها وعرض نتائجها لك.</li>
           <li>ربط حسابك عبر القنوات المختلفة والرد على رسائلك فيها.</li>
           <li>تحسين الأمان ومنع إساءة الاستخدام.</li>

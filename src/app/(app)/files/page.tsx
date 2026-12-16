@@ -3,7 +3,11 @@ import { Button, Card, FootNote, PageTitle } from "@/components/ds";
 import { labelOf, listUserFiles, MAX_FILES_PER_USER } from "@/server/files/user-files";
 import { removeFileAction } from "@/server/file-actions";
 
-export const metadata = { title: "Files · Builder" };
+import { getT } from "@/i18n/server";
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: t("Files · Builder") };
+}
 
 function size(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -17,25 +21,19 @@ function size(bytes: number): string {
  * one removes the text read from it too.
  */
 export default async function FilesPage() {
+  const t = await getT();
   const user = await requireUser();
   const files = await listUserFiles(user.id);
 
   return (
     <div className="px-5 py-5 lg:px-7">
-      <PageTitle title="Files" meta={`· ${files.length} of ${MAX_FILES_PER_USER}`} />
+      <PageTitle title={t("Files")} meta={`· ${files.length} of ${MAX_FILES_PER_USER}`} />
 
-      <p className="mt-3 max-w-2xl text-[13px] text-ink-2">
-        Files you attach in a conversation, here or on WhatsApp, are kept in your own space. Your
-        assistant reads their text (images and scans too) and finds them again when you ask about
-        them later.
-      </p>
+      <p className="mt-3 max-w-2xl text-[13px] text-ink-2">{t("Files you attach in a conversation, here or on WhatsApp, are kept in your own space. Your assistant reads their text (images and scans too) and finds them again when you ask about them later.")}</p>
 
       <div className="mt-5 flex flex-col gap-2">
         {files.length === 0 ? (
-          <Card className="p-4 text-sm text-ink-3">
-            No files yet. Attach one in a conversation with the paperclip button, or send it to
-            your assistant on WhatsApp.
-          </Card>
+          <Card className="p-4 text-sm text-ink-3">{t("No files yet. Attach one in a conversation with the paperclip button, or send it to your assistant on WhatsApp.")}</Card>
         ) : (
           files.map((file) => (
             <Card key={file.id} className="flex flex-wrap items-center gap-3 p-3.5">
@@ -50,9 +48,7 @@ export default async function FilesPage() {
               </div>
               <form action={removeFileAction}>
                 <input type="hidden" name="id" value={file.id} />
-                <Button tone="danger" size="sm" type="submit">
-                  Remove
-                </Button>
+                <Button tone="danger" size="sm" type="submit">{t("Remove")}</Button>
               </form>
             </Card>
           ))
@@ -60,7 +56,7 @@ export default async function FilesPage() {
       </div>
 
       <div className="mt-4">
-        <FootNote>Files of up to 10 MB: PDF, Word, Excel, PowerPoint, text, Markdown, JSON, CSV and images.</FootNote>
+        <FootNote>{t("Files of up to 10 MB: PDF, Word, Excel, PowerPoint, text, Markdown, JSON, CSV and images.")}</FootNote>
       </div>
     </div>
   );

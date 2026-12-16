@@ -26,6 +26,8 @@ import { slugForCredentialType } from "@/lib/connectors/catalog";
 import { channelLinkFor, telegramLinkFor, WHATSAPP } from "@/server/channel-links";
 import { env } from "@/lib/env";
 
+import { getT } from "@/i18n/server";
+import { msg } from "@/i18n/core";
 /**
  * What each connection is allowed to do, in the user's words. The design puts
  * this in front of the consent step on purpose — a scope list is the one thing
@@ -33,64 +35,64 @@ import { env } from "@/lib/env";
  */
 const ALLOWS: Record<string, { grants: string[]; denies: string[] }> = {
   facebookGraphApi: {
-    grants: ["Publish posts and stories", "Read your post insights"],
-    denies: ["No access to messages or followers"],
+    grants: [msg("Publish posts and stories"), msg("Read your post insights")],
+    denies: [msg("No access to messages or followers")],
   },
   slackApi: {
-    grants: ["Post to the channels you name"],
-    denies: ["No access to direct messages"],
+    grants: [msg("Post to the channels you name")],
+    denies: [msg("No access to direct messages")],
   },
   hubspotApi: {
-    grants: ["Read and update the records a product touches"],
-    denies: ["No access to billing or user administration"],
+    grants: [msg("Read and update the records a product touches")],
+    denies: [msg("No access to billing or user administration")],
   },
   googleDriveOAuth2Api: {
     grants: [
-      "Read the folders you choose to index",
-      "Create files, and read and edit the Sheets, Docs and Slides you work with",
+      msg("Read the folders you choose to index"),
+      msg("Create files, and read and edit the Sheets, Docs and Slides you work with"),
     ],
-    denies: ["Reads only the folders you choose to index"],
+    denies: [msg("Reads only the folders you choose to index")],
   },
   googleSheetsOAuth2Api: {
-    grants: ["Read and write the sheets you name"],
-    denies: ["No access to the rest of your Drive"],
+    grants: [msg("Read and write the sheets you name")],
+    denies: [msg("No access to the rest of your Drive")],
   },
   asanaOAuth2Api: {
-    grants: ["Read and update the Asana work your account can already reach"],
-    denies: ["Nothing beyond what your Asana account is allowed to do"],
+    grants: [msg("Read and update the Asana work your account can already reach")],
+    denies: [msg("Nothing beyond what your Asana account is allowed to do")],
   },
   notionOAuth2Api: {
-    grants: ["Read and update the pages and databases you share with the platform"],
-    denies: ["No access to pages you do not share"],
+    grants: [msg("Read and update the pages and databases you share with the platform")],
+    denies: [msg("No access to pages you do not share")],
   },
   airtableOAuth2Api: {
-    grants: ["Read and write the bases and records you grant"],
-    denies: ["No access to bases you do not grant"],
+    grants: [msg("Read and write the bases and records you grant")],
+    denies: [msg("No access to bases you do not grant")],
   },
   trelloApi: {
-    grants: ["Read and update the boards and cards your account can reach"],
-    denies: ["Nothing beyond what your Trello account is allowed to do"],
+    grants: [msg("Read and update the boards and cards your account can reach")],
+    denies: [msg("Nothing beyond what your Trello account is allowed to do")],
   },
   microsoftGraphOAuth2Api: {
-    grants: ["Read and update the files and sites your Microsoft account can reach"],
-    denies: ["Nothing beyond what your Microsoft account is allowed to do"],
+    grants: [msg("Read and update the files and sites your Microsoft account can reach")],
+    denies: [msg("Nothing beyond what your Microsoft account is allowed to do")],
   },
   stripeConnectOAuth2Api: {
-    grants: ["Read and create the payments, invoices and customers of your Stripe account"],
-    denies: ["No payouts or changes to your Stripe account settings"],
+    grants: [msg("Read and create the payments, invoices and customers of your Stripe account")],
+    denies: [msg("No payouts or changes to your Stripe account settings")],
   },
   openAiApi: {
-    grants: ["Send prompts on your behalf"],
-    denies: ["No access to your account settings"],
+    grants: [msg("Send prompts on your behalf")],
+    denies: [msg("No access to your account settings")],
   },
 };
 
 const CONNECTABLE: { credentialType: string; displayName: string }[] = [
-  { credentialType: "facebookGraphApi", displayName: "Facebook & Instagram" },
-  { credentialType: "slackApi", displayName: "Slack" },
+  { credentialType: "facebookGraphApi", displayName: msg("Facebook & Instagram") },
+  { credentialType: "slackApi", displayName: msg("Slack") },
   { credentialType: "hubspotApi", displayName: "HubSpot" },
   { credentialType: "openAiApi", displayName: "AI model" },
-  { credentialType: GOOGLE_DRIVE_CREDENTIAL, displayName: "Google Suite" },
+  { credentialType: GOOGLE_DRIVE_CREDENTIAL, displayName: msg("Google Suite") },
 ];
 
 /** The tools signed into through the generic connector sign-in, shared by My Connectors and Discover. */
@@ -144,6 +146,7 @@ export async function ConnectorsView({
   connectError?: string;
   loginSaved?: string;
 }) {
+  const t = await getT();
   const accounts = await prisma.connector.findMany({
     where: { userId: user.id, status: { not: "REVOKED" } },
     // secretJson is deliberately absent from this selection.
@@ -222,20 +225,16 @@ export async function ConnectorsView({
 
   return (
     <div className="px-5 py-5 lg:px-7">
-      <p className="text-[13px] text-ink-3">{connected} connected</p>
+      <p className="text-[13px] text-ink-3">{t("{connected} connected", { connected })}</p>
 
       {connectError ? (
         <p role="alert" className="mt-3 text-[13px] text-danger-ink">
           {connectErrorText(connectError)}
         </p>
       ) : loginSaved ? (
-        <p role="status" className="mt-3 text-[13px] text-ready-ink">
-          Login saved.
-        </p>
+        <p role="status" className="mt-3 text-[13px] text-ready-ink">{t("Login saved.")}</p>
       ) : justConnected ? (
-        <p role="status" className="mt-3 text-[13px] text-ready-ink">
-          Connected.
-        </p>
+        <p role="status" className="mt-3 text-[13px] text-ready-ink">{t("Connected.")}</p>
       ) : null}
 
       <div className="mt-5 grid grid-cols-1 gap-7 lg:grid-cols-[minmax(0,1fr)_340px]">
@@ -249,21 +248,21 @@ export async function ConnectorsView({
                   initials={account.initials}
                 />
                 <div className="min-w-0 flex-1">
-                  <div className="text-sm font-medium">{account.displayName}</div>
+                  <div className="text-sm font-medium">{t(account.displayName)}</div>
                   {reconnectFor.has(account.id) ? (
                     <div className="mt-0.5 text-xs text-danger-ink">
-                      Reconnect to allow {reconnectFor.get(account.id)!.join(", ")}.
+                      {t("Reconnect to allow {names}.", { names: reconnectFor.get(account.id)!.join(", ") })}
                     </div>
                   ) : null}
                   <div className="mt-0.5 text-xs text-ink-3">
                     {account.status === "EXPIRED"
-                      ? "Access expired. Scheduled runs that need it are blocked."
+                      ? t("Access expired. Scheduled runs that need it are blocked.")
                       : account.scope === "PLATFORM"
                         ? uses > 0
-                          ? `Platform connection · used by ${uses} product${uses === 1 ? "" : "s"}`
-                          : "Platform connection · no action needed"
+                          ? t("Platform connection · used by {n} {products}", { n: uses, products: t(uses === 1 ? "product" : "products") })
+                          : t("Platform connection · no action needed")
                         : account.status === "PENDING"
-                          ? "Not connected."
+                          ? t("Not connected.")
                           : [
                               account.accountRef,
                               uses > 0
@@ -281,19 +280,15 @@ export async function ConnectorsView({
                     <ButtonAnchor
                       href={oauthStartUrl("/accounts", account.credentialType)}
                       size="sm"
-                    >
-                      Reconnect
-                    </ButtonAnchor>
+                    >{t("Reconnect")}</ButtonAnchor>
                   ) : (
                     <ButtonLink
                       href={`/tuning?tab=connectors&connect=${account.credentialType}`}
                       size="sm"
-                    >
-                      Reconnect
-                    </ButtonLink>
+                    >{t("Reconnect")}</ButtonLink>
                   )
                 ) : account.scope === "PLATFORM" ? (
-                  <Badge tone="platform">Platform</Badge>
+                  <Badge tone="platform">{t("Platform")}</Badge>
                 ) : account.status === "PENDING" ? (
                   // The button that does the connecting is on the row itself, not only in
                   // the "Connect an account" panel further down.
@@ -302,30 +297,22 @@ export async function ConnectorsView({
                     <ButtonAnchor
                       href={oauthStartUrl("/accounts", account.credentialType)}
                       size="sm"
-                    >
-                      Connect
-                    </ButtonAnchor>
+                    >{t("Connect")}</ButtonAnchor>
                   ) : (
-                    <ButtonLink href={`/tuning?tab=connectors&connect=${account.credentialType}`} size="sm">
-                      Connect
-                    </ButtonLink>
+                    <ButtonLink href={`/tuning?tab=connectors&connect=${account.credentialType}`} size="sm">{t("Connect")}</ButtonLink>
                   )
                 ) : (
                   <>
-                    <Badge tone="ready">Active</Badge>
+                    <Badge tone="ready">{t("Active")}</Badge>
                     {reconnectFor.has(account.id) ? (
-                      <ButtonAnchor href={oauthStartUrl("/accounts", account.credentialType)} size="sm">
-                        Reconnect
-                      </ButtonAnchor>
+                      <ButtonAnchor href={oauthStartUrl("/accounts", account.credentialType)} size="sm">{t("Reconnect")}</ButtonAnchor>
                     ) : null}
                     <form action={disconnectAccount}>
                       <input type="hidden" name="accountId" value={account.id} />
                       <button
                         type="submit"
                         className="text-[13px] text-ink-2 hover:text-danger-ink"
-                      >
-                        Revoke
-                      </button>
+                      >{t("Revoke")}</button>
                     </form>
                   </>
                 )}

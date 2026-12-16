@@ -4,9 +4,11 @@ import clsx from "clsx";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Brain, FileText, Layers, LogIn, LogOut, PanelLeft, PenSquare, Search, Shield, SquareCode, X } from "lucide-react";
+import { Brain, FileText, Languages, Layers, LogIn, LogOut, PanelLeft, PenSquare, Search, Shield, SquareCode, X } from "lucide-react";
 import { Avatar } from "@/components/ds";
 import { logout } from "@/server/auth-actions";
+import { setLocale } from "@/server/locale-actions";
+import { useLocale, useT } from "@/i18n/client";
 
 export type SidebarThread = {
   id: string;
@@ -45,16 +47,18 @@ export function Sidebar({
   threads: SidebarThread[];
   counts: SidebarCounts;
 }) {
+  const t = useT();
+  const locale = useLocale();
   const [open, setOpen] = useState(false);
   const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState("");
   const pathname = usePathname();
 
   const nav = [
-    { href: "/", label: "New task", icon: <PenSquare {...iconProps} />, exact: true },
+    { href: "/", label: t("New task"), icon: <PenSquare {...iconProps} />, exact: true },
     {
       href: "/tuning",
-      label: "Tuning",
+      label: t("Tuning"),
       icon: <Layers {...iconProps} />,
       // Agent and connector pages still live under their old paths.
       alsoActive: ["/marketplace", "/workspace", "/accounts", "/logins"],
@@ -67,13 +71,13 @@ export function Sidebar({
         </span>
       ) : null,
     },
-    ...(user ? [{ href: "/memory", label: "Memory", icon: <Brain {...iconProps} /> }] : []),
-    ...(user ? [{ href: "/files", label: "Files", icon: <FileText {...iconProps} /> }] : []),
+    ...(user ? [{ href: "/memory", label: t("Memory"), icon: <Brain {...iconProps} /> }] : []),
+    ...(user ? [{ href: "/files", label: t("Files"), icon: <FileText {...iconProps} /> }] : []),
     ...(user?.isCreator
-      ? [{ href: "/creator", label: "Creator studio", icon: <SquareCode {...iconProps} /> }]
+      ? [{ href: "/creator", label: t("Creator studio"), icon: <SquareCode {...iconProps} /> }]
       : []),
     ...(user?.isAdmin
-      ? [{ href: "/admin", label: "Admin", icon: <Shield {...iconProps} /> }]
+      ? [{ href: "/admin", label: t("Admin"), icon: <Shield {...iconProps} /> }]
       : []),
   ];
 
@@ -103,8 +107,8 @@ export function Sidebar({
   }
 
   const panel = (
-    <div className="flex h-full w-[260px] flex-none flex-col border-r border-selected bg-sidebar">
-      <div className="flex h-14 items-center justify-between pr-3 pl-4">
+    <div className="flex h-full w-[260px] flex-none flex-col border-e border-selected bg-sidebar">
+      <div className="flex h-14 items-center justify-between pe-3 ps-4">
         <Link href="/" className="flex items-center gap-2.5 text-ink">
           <span className="flex size-[26px] items-center justify-center rounded-[8px] bg-ink text-sm font-semibold text-white">
             B
@@ -114,7 +118,7 @@ export function Sidebar({
         <div className="flex gap-0.5 text-ink-2">
           <button
             type="button"
-            aria-label={searching ? "Close search" : "Search tasks"}
+            aria-label={searching ? t("Close search") : t("Search tasks")}
             aria-expanded={searching}
             onClick={() => (searching ? closeSearch() : setSearching(true))}
             className={clsx(
@@ -124,16 +128,27 @@ export function Sidebar({
           >
             <Search {...iconProps} />
           </button>
+          <form action={setLocale}>
+            <input type="hidden" name="locale" value={locale === "ar" ? "en" : "ar"} />
+            <button
+              type="submit"
+              aria-label={t("Language")}
+              title={locale === "ar" ? t("English") : t("العربية")}
+              className="flex size-[34px] items-center justify-center rounded-[8px] hover:bg-selected"
+            >
+              <Languages {...iconProps} />
+            </button>
+          </form>
           <button
             type="button"
-            aria-label="Close menu"
+            aria-label={t("Close menu")}
             onClick={() => setOpen(false)}
             className="flex size-[34px] items-center justify-center rounded-[8px] hover:bg-selected md:hidden"
           >
             <X {...iconProps} />
           </button>
           <span className="hidden size-[34px] items-center justify-center rounded-[8px] text-ink-2 md:flex">
-            <PanelLeft {...iconProps} />
+            <PanelLeft {...iconProps} className="flex-none rtl:-scale-x-100" />
           </span>
         </div>
       </div>
@@ -148,8 +163,8 @@ export function Sidebar({
             onKeyDown={(event) => {
               if (event.key === "Escape") closeSearch();
             }}
-            placeholder="Search tasks…"
-            aria-label="Search tasks"
+            placeholder={t("Search tasks…")}
+            aria-label={t("Search tasks")}
             className="h-9 w-full rounded-row border border-line bg-canvas px-2.5 text-sm placeholder:text-ink-3 focus:outline-2 focus:outline-offset-[-1px] focus:outline-link"
           />
         </div>
@@ -176,13 +191,13 @@ export function Sidebar({
       <div className="flex-1 overflow-y-auto px-2 pt-4">
         {needle && found.length === 0 ? (
           <p className="px-2.5 py-2 text-sm text-ink-3">
-            No task matches “{query.trim()}”.
+            {t("No task matches “{query}”.", { query: query.trim() })}
           </p>
         ) : null}
 
         {Object.entries(groups).map(([group, items]) => (
           <div key={group}>
-            <div className="px-2.5 pt-2.5 pb-1.5 text-xs text-ink-3">{group}</div>
+            <div className="px-2.5 pt-2.5 pb-1.5 text-xs text-ink-3">{t(group)}</div>
             {items.map((thread) => (
               <Link
                 key={thread.id}
@@ -219,8 +234,8 @@ export function Sidebar({
             <form action={logout}>
               <button
                 type="submit"
-                aria-label="Sign out"
-                title="Sign out"
+                aria-label={t("Sign out")}
+                title={t("Sign out")}
                 className="flex size-8 items-center justify-center rounded-row text-ink-3 hover:bg-selected hover:text-ink"
               >
                 <LogOut size={16} strokeWidth={1.8} />
@@ -236,9 +251,9 @@ export function Sidebar({
               <LogIn size={16} strokeWidth={1.8} />
             </span>
             <span className="flex min-w-0 flex-col">
-              <span className="truncate text-sm font-medium">Log in</span>
+              <span className="truncate text-sm font-medium">{t("Log in")}</span>
               <span className="truncate text-xs text-ink-3">
-                Save your work and connect accounts
+                {t("Save your work and connect accounts")}
               </span>
             </span>
           </Link>
@@ -253,11 +268,11 @@ export function Sidebar({
       <div className="flex h-14 items-center gap-2 border-b border-selected bg-sidebar px-3 md:hidden">
         <button
           type="button"
-          aria-label="Open menu"
+          aria-label={t("Open menu")}
           onClick={() => setOpen(true)}
           className="flex size-9 items-center justify-center rounded-[8px] text-ink-2 hover:bg-selected"
         >
-          <PanelLeft {...iconProps} />
+          <PanelLeft {...iconProps} className="flex-none rtl:-scale-x-100" />
         </button>
         <Link href="/" className="flex items-center gap-2 text-ink">
           <span className="flex size-[26px] items-center justify-center rounded-[8px] bg-ink text-sm font-semibold text-white">
@@ -272,7 +287,7 @@ export function Sidebar({
           <div className="h-full">{panel}</div>
           <button
             type="button"
-            aria-label="Close menu"
+            aria-label={t("Close menu")}
             className="flex-1 bg-ink/20"
             onClick={() => setOpen(false)}
           />

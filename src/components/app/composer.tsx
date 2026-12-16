@@ -12,12 +12,14 @@ import { AttachButton, AttachmentList, useAttachments } from "./attachments";
 import { VoiceBar, VoiceButton, VoiceNotice, useVoice } from "./voice-input";
 import { appendTranscript } from "./voice";
 
+import { useT } from "@/i18n/client";
 function SendButton({ disabled }: { disabled: boolean }) {
+  const t = useT();
   const { pending } = useFormStatus();
   return (
     <button
       type="submit"
-      aria-label="Send"
+      aria-label={t("Send")}
       disabled={disabled || pending}
       className={clsx(
         "flex size-9 items-center justify-center rounded-full",
@@ -38,6 +40,7 @@ export function Composer({
   suggestions?: string[];
   products?: { id: string; title: string }[];
 }) {
+  const t = useT();
   const [text, setText] = useState("");
   const [pinned, setPinned] = useState<string>("");
   const [picking, setPicking] = useState(false);
@@ -84,7 +87,7 @@ export function Composer({
         }}
       >
         <input type="hidden" name="installationId" value={pinned} />
-        <div className="rounded-composer border border-line bg-canvas py-4 pr-3 pb-3 pl-5 shadow-[0_4px_24px_rgba(0,0,0,0.05)]">
+        <div className="rounded-composer border border-line bg-canvas py-4 pe-3 pb-3 ps-5 shadow-[0_4px_24px_rgba(0,0,0,0.05)]">
           <PendingTextarea
             name="task"
             dir="auto"
@@ -101,7 +104,7 @@ export function Composer({
                 formRef.current?.requestSubmit();
               }
             }}
-            placeholder="Describe your task…"
+            placeholder={t("Describe your task…")}
             className="max-h-48 w-full resize-none bg-transparent text-base leading-7 placeholder:text-ink-3 focus:outline-none"
           />
 
@@ -122,7 +125,7 @@ export function Composer({
               voice.state.phase !== "idle" && "hidden",
             )}
           >
-            <div className="-ml-2 flex items-center gap-1.5">
+            <div className="-ms-2 flex items-center gap-1.5">
               <AttachButton attachments={attachments} />
               {voice.supported ? <VoiceButton onStart={voice.start} /> : null}
               <button
@@ -136,7 +139,7 @@ export function Composer({
                 )}
               >
                 <Grid2x2 size={15} strokeWidth={1.8} />
-                {pinnedTitle ?? "Pick a product"}
+                {pinnedTitle ?? t("Pick a product")}
               </button>
               {/* A schedule needs the product's inputs up front, which this
                   box has nowhere to put, so it hands over to the screen that
@@ -145,11 +148,9 @@ export function Composer({
                 href="/admin?view=results&section=schedules"
                 className="flex h-[34px] items-center gap-1.5 rounded-full border border-line px-3 text-[13px] whitespace-nowrap text-ink-2 hover:bg-fill"
               >
-                <CalendarClock size={15} strokeWidth={1.8} />
-                Schedule
-              </Link>
+                <CalendarClock size={15} strokeWidth={1.8} />{t("Schedule")}</Link>
             </div>
-            <PendingNote className="mr-2 text-[13px] text-ink-3" />
+            <PendingNote className="me-2 text-[13px] text-ink-3" />
             <SendButton disabled={(!text.trim() && attachments.items.length === 0) || attachments.uploading} />
           </div>
         </div>
@@ -164,10 +165,8 @@ export function Composer({
               setPinned("");
               setPicking(false);
             }}
-            className="rounded-row px-2.5 py-2 text-left text-sm text-ink-2 hover:bg-fill"
-          >
-            Let Builder choose
-          </button>
+            className="rounded-row px-2.5 py-2 text-start text-sm text-ink-2 hover:bg-fill"
+          >{t("Let Builder choose")}</button>
           {products.map((product) => (
             <button
               key={product.id}
@@ -176,7 +175,7 @@ export function Composer({
                 setPinned(product.id);
                 setPicking(false);
               }}
-              className="rounded-row px-2.5 py-2 text-left text-sm hover:bg-fill"
+              className="rounded-row px-2.5 py-2 text-start text-sm hover:bg-fill"
             >
               {product.title}
             </button>
@@ -191,7 +190,7 @@ export function Composer({
               key={suggestion}
               type="button"
               onClick={() => setText(suggestion)}
-              className="flex h-[46px] items-center gap-3.5 rounded-[12px] px-3 text-left text-[15px] text-ink-2 hover:bg-fill"
+              className="flex h-[46px] items-center gap-3.5 rounded-[12px] px-3 text-start text-[15px] text-ink-2 hover:bg-fill"
             >
               <Sparkles size={17} strokeWidth={1.8} className="flex-none text-ink-3" />
               <span className="truncate">{suggestion}</span>

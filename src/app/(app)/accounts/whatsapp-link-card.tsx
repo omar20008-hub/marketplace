@@ -5,6 +5,7 @@ import { Badge, Button, ButtonAnchor, Card, FootNote, SectionLabel } from "@/com
 import { whatsappChatUrl, whatsappLinkMessage } from "@/lib/onboarding";
 import { removeWhatsappLink, startWhatsappLink } from "@/server/channel-link-actions";
 
+import { useT } from "@/i18n/client";
 /**
  * WhatsApp is linked by proof, not by typing a number: the platform shows a
  * code, the person sends "/link <code>" to the business number from their own
@@ -17,6 +18,7 @@ export function WhatsappLinkCard({
   linkedAt: string | null;
   businessNumber: string | null;
 }) {
+  const t = useT();
   const [code, setCode] = useState<string | null>(null);
   const [expiresAt, setExpiresAt] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -52,58 +54,51 @@ export function WhatsappLinkCard({
           WA
         </span>
         <div className="min-w-0 flex-1">
-          <div className="text-sm font-medium">WhatsApp</div>
+          <div className="text-sm font-medium">{t("WhatsApp")}</div>
           <div className="mt-0.5 text-xs text-ink-3">
             {linkedAt
-              ? `Linked ${new Date(linkedAt).toLocaleDateString()}. Messages from that chat reach your assistant.`
-              : "Not linked. Chat with your assistant from WhatsApp."}
+              ? t("Linked {date}. Messages from that chat reach your assistant.", { date: new Date(linkedAt).toLocaleDateString() })
+              : t("Not linked. Chat with your assistant from WhatsApp.")}
           </div>
         </div>
-        {linkedAt ? <Badge tone="ready">Linked</Badge> : <Badge tone="partial">Not linked</Badge>}
+        {linkedAt ? <Badge tone="ready">{t("Linked")}</Badge> : <Badge tone="partial">{t("Not linked")}</Badge>}
       </div>
 
       {linkedAt ? (
         <div>
-          <Button tone="secondary" size="sm" onClick={unlink} disabled={pending}>
-            Unlink WhatsApp
-          </Button>
+          <Button tone="secondary" size="sm" onClick={unlink} disabled={pending}>{t("Unlink WhatsApp")}</Button>
         </div>
       ) : code ? (
         <div className="flex flex-col gap-2">
-          <SectionLabel>Your code</SectionLabel>
+          <SectionLabel>{t("Your code")}</SectionLabel>
           <div className="font-mono text-lg tracking-[0.2em] text-ink">{code}</div>
           <p className="text-[13px] text-ink-2">
-            Open WhatsApp and send to{" "}
-            {businessNumber ? <span className="font-mono">{businessNumber}</span> : "the business number"}:{" "}
-            <span className="font-mono">{whatsappLinkMessage(code)}</span>
+            {t.rich("Open WhatsApp and send to {number}: {message}", {
+              number: businessNumber ? <span className="font-mono">{businessNumber}</span> : t("the business number"),
+              message: <span className="font-mono">{whatsappLinkMessage(code)}</span>,
+            })}
           </p>
           {expiresAt ? (
             <FootNote>
-              Valid until {new Date(expiresAt).toLocaleTimeString()}. It works once.
+              {t("Valid until {time}. It works once.", { time: new Date(expiresAt).toLocaleTimeString() })}
             </FootNote>
           ) : null}
           <div className="flex flex-wrap gap-2">
             {linkUrl ? (
-              <ButtonAnchor href={linkUrl} target="_blank" rel="noopener noreferrer" size="sm">
-                Open WhatsApp
-              </ButtonAnchor>
+              <ButtonAnchor href={linkUrl} target="_blank" rel="noopener noreferrer" size="sm">{t("Open WhatsApp")}</ButtonAnchor>
             ) : null}
-            <Button tone="secondary" size="sm" onClick={generate} disabled={pending}>
-              New code
-            </Button>
+            <Button tone="secondary" size="sm" onClick={generate} disabled={pending}>{t("New code")}</Button>
           </div>
         </div>
       ) : (
         <div>
-          <Button size="sm" onClick={generate} disabled={pending}>
-            Get a link code
-          </Button>
+          <Button size="sm" onClick={generate} disabled={pending}>{t("Get a link code")}</Button>
         </div>
       )}
 
       {error ? (
         <p role="alert" className="text-[13px] text-danger-ink">
-          {error}
+          {t(error)}
         </p>
       ) : null}
     </Card>

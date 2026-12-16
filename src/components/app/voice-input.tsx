@@ -16,6 +16,7 @@ import {
   type VoiceState,
 } from "./voice";
 
+import { useT } from "@/i18n/client";
 /**
  * Voice input for the chat box. Tapping the microphone opens a recording bar; the
  * check sends the recording to the platform, which works out the language it was
@@ -197,11 +198,12 @@ export function useVoice({
 }
 
 export function VoiceButton({ onStart }: { onStart: () => void }) {
+  const t = useT();
   return (
     <button
       type="button"
-      aria-label="Speak your message"
-      title="Speak in any language. Say “send” to send or “clear” to clear."
+      aria-label={t("Speak your message")}
+      title={t("Speak in any language. Say “send” to send or “clear” to clear.")}
       onClick={onStart}
       className="flex size-[34px] flex-none items-center justify-center rounded-full border border-line text-ink-2 hover:bg-fill"
     >
@@ -222,6 +224,7 @@ export function VoiceBar({
   onConfirm: () => void;
   onCancel: () => void;
 }) {
+  const t = useT();
   if (state.phase === "idle") return null;
 
   if (state.phase === "transcribing") {
@@ -231,9 +234,7 @@ export function VoiceBar({
         aria-live="polite"
         className="flex h-12 items-center justify-center gap-2 rounded-full border border-line bg-canvas text-[13px] text-ink-3"
       >
-        <Loader2 size={15} className="animate-spin" />
-        Writing it down…
-      </div>
+        <Loader2 size={15} className="animate-spin" />{t("Writing it down…")}</div>
     );
   }
 
@@ -245,17 +246,17 @@ export function VoiceBar({
     >
       <button
         type="button"
-        aria-label="Cancel recording"
+        aria-label={t("Cancel recording")}
         onClick={onCancel}
         className="flex size-9 flex-none items-center justify-center rounded-full bg-ink text-white"
       >
         <X size={16} strokeWidth={2} />
       </button>
       <Waveform analyser={analyser} />
-      <span className="w-10 flex-none text-right text-[13px] tabular-nums text-ink-3">{clock(state.seconds)}</span>
+      <span className="w-10 flex-none text-end text-[13px] tabular-nums text-ink-3">{clock(state.seconds)}</span>
       <button
         type="button"
-        aria-label="Use this recording"
+        aria-label={t("Use this recording")}
         onClick={onConfirm}
         className="flex size-9 flex-none items-center justify-center rounded-full bg-link text-white"
       >
@@ -307,10 +308,11 @@ function Waveform({ analyser }: { analyser: AnalyserNode | null }) {
 
 /** A short line under the box when a recording ended without text, saying why. */
 export function VoiceNotice({ notice }: { notice?: string }) {
+  const t = useT();
   if (!notice) return null;
   return (
     <p role="status" className="mt-2 text-[13px] text-ink-3">
-      {notice}
+      {t(notice)}
     </p>
   );
 }

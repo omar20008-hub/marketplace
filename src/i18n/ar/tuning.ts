@@ -1,0 +1,78 @@
+import type { Dictionary } from "../core";
+
+/** Tuning (My Agents, My Connectors, Discover) and the pages of one agent in the workspace. */
+export const tuning: Dictionary = {
+  "Tuning views": "أقسام الضبط",
+  "Discover filter": "تصفية الاستكشاف",
+  "My Agents": "وكلائي",
+  "My Connectors": "موصلاتي",
+  "Discover": "استكشاف",
+  "Agents": "الوكلاء",
+  "Connectors": "الموصلات",
+  "Needs attention": "يحتاج انتباهًا",
+  "All": "الكل",
+  "Favourites": "المفضّلة",
+  "· Agent · v{installation_pinnedVersion}": "· وكيل · v{installation_pinnedVersion}",
+  "Details": "التفاصيل",
+  "Discover agents": "استكشف الوكلاء",
+  "Nothing here yet. {link}.": "لا يوجد شيء هنا بعد. {link}.",
+  "Plan": "الباقة",
+  "Manage": "إدارة",
+  "Runs this month": "التشغيلات هذا الشهر",
+  "Storage": "التخزين",
+  "Credits": "الرصيد",
+  "Spent only when you pick a specific model. Running out never stops your plan's normal use.":
+    "لا يُستهلك إلا عند اختيارك نموذجًا محددًا. ونفاده لا يوقف الاستخدام العادي لباقتك.",
+  "Also here": "وأيضًا هنا",
+  "Results": "النتائج",
+  "Schedules": "الجداول",
+  "Settings": "الإعدادات",
+  "Activation failed — needs review": "فشل التفعيل — يحتاج مراجعة",
+  "Runs automatically": "يعمل تلقائيًا",
+  "Run": "تشغيل",
+  "Finish setup": "إكمال الإعداد",
+  "Posts": "المنشورات",
+  "Search products, use cases, integrations": "ابحث في المنتجات وحالات الاستخدام والتكاملات",
+  "Ready with your accounts": "جاهز بحساباتك",
+  "Needs setup or a plan change": "يحتاج إعدادًا أو تغيير الباقة",
+  "Nothing matches those filters.": "لا شيء يطابق هذه التصفية.",
+  "Added": "مُضاف",
+  "Tuning": "الضبط",
+  "Remove {span}? Its connections are deleted. Files it produced are kept.":
+    "إزالة {span}؟ تُحذف اتصالاته. أما الملفات التي أنتجها فتبقى.",
+  "Processing has not started. The scheduled worker that reads your files may be stopped, so they will stay on “Syncing” until it runs again. Ask the platform administrator to check it.":
+    "لم تبدأ المعالجة. قد يكون العامل المجدول الذي يقرأ ملفاتك متوقفًا، فستبقى على حالة «جارٍ التزامن» حتى يعمل من جديد. اطلب من مدير المنصة التحقق من ذلك.",
+  "Choose a folder": "اختر مجلدًا",
+  "Your Google Suite connection expired. Reconnect it to choose a folder.":
+    "انتهت صلاحية ربط Google Suite. أعد ربطه لاختيار مجلد.",
+  "Your Google connection stopped working, so this folder is not being kept up to date. {a}":
+    "توقف ربط Google عن العمل، لذا لا يُحدَّث هذا المجلد. {a}",
+  "See plan options": "عرض خيارات الباقات",
+  "Looking through the folder…": "جارٍ تصفّح المجلد…",
+  "This folder has no files yet.": "لا توجد ملفات في هذا المجلد بعد.",
+  "Files are read-only and never modified. Add or edit a file in the folder and it appears here within moments; remove the folder here and everything indexed from it is deleted.":
+    "الملفات للقراءة فقط ولا تُعدَّل أبدًا. أضف ملفًا إلى المجلد أو عدّله فيظهر هنا خلال لحظات؛ وإن أزلت المجلد من هنا حُذف كل ما فُهرس منه.",
+  "Needs reconnect": "يحتاج إعادة ربط",
+  "Paused": "متوقف مؤقتًا",
+  "Syncing": "جارٍ التزامن",
+  "{failed} failed": "{failed} فشل",
+  "Up to date": "محدَّث",
+  "Try now": "جرّب الآن",
+  "Leave out": "استبعاد",
+  "Use again": "استخدام مجددًا",
+  "Try again": "حاول مجددًا",
+  "Retry": "إعادة المحاولة",
+  "Check now": "تحقق الآن",
+  "Stop using “{folderName}” and delete what was read from it?":
+    "إيقاف استخدام «{folderName}» وحذف ما قُرئ منه؟",
+  "Keep": "إبقاء",
+  "Remove folder": "إزالة المجلد",
+  "Use this folder": "استخدم هذا المجلد",
+  "A post is past its time and has not gone out. The platform’s scheduled clock may be stopped. Ask the platform administrator to check it.":
+    "فات موعد منشور ولم يُنشر. قد تكون ساعة الجدولة في المنصة متوقفة. اطلب من مدير المنصة التحقق من ذلك.",
+  "Upcoming": "القادمة",
+  "Nothing scheduled": "لا شيء مجدول",
+  "History": "السجل",
+  "All times are UTC. A post is tried once: if it fails, it is not retried, so it can never be published twice.":
+    "كل الأوقات بالتوقيت العالمي (UTC). يُحاول نشر المنشور مرة واحدة؛ فإن فشل لا يُعاد، فلا يُنشر مرتين أبدًا.",
+};
