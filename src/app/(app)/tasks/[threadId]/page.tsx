@@ -7,6 +7,7 @@ import { RunCard, type RunCardData } from "@/components/app/run-card";
 import { FollowUp } from "@/components/app/follow-up";
 import { AwaitingReply } from "@/components/app/awaiting-reply";
 
+import { getT } from "@/i18n/server";
 /** A reply that has not come after this long is not coming (the server restarted mid-answer); stop showing "Thinking…". */
 const REPLY_GIVE_UP_MS = 3 * 60_000;
 
@@ -32,6 +33,7 @@ export default async function ThreadPage({
 }: {
   params: Promise<{ threadId: string }>;
 }) {
+  const t = await getT();
   const { threadId } = await params;
   const user = await requireUser();
 
@@ -62,10 +64,8 @@ export default async function ThreadPage({
         <h1 className="text-base font-medium">{thread.title}</h1>
         {latestRun ? <Mono>Run {latestRun.runId}</Mono> : null}
         <div className="ms-auto flex items-center gap-4 text-[13px] text-ink-2">
-          <span>Runs in background</span>
-          <button type="button" className="text-link hover:text-link-strong">
-            Save as task
-          </button>
+          <span>{t("Runs in background")}</span>
+          <button type="button" className="text-link hover:text-link-strong">{t("Save as task")}</button>
         </div>
       </header>
 
@@ -84,7 +84,7 @@ export default async function ThreadPage({
               ) : (
                 <div>
                   <p className="text-[15px] leading-relaxed whitespace-pre-wrap">
-                    <Linkified text={message.body} />
+                    <Linkified text={t(message.body)} />
                   </p>
                   <MediaPreviews text={message.body} />
                 </div>
@@ -101,9 +101,7 @@ export default async function ThreadPage({
           <FollowUp threadId={thread.id} waiting={waiting} />
           <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
             <Mono>Model: auto</Mono>
-            <FootNote>
-              Runs that fail because of us are never counted against your plan.
-            </FootNote>
+            <FootNote>{t("Runs that fail because of us are never counted against your plan.")}</FootNote>
           </div>
         </div>
       </div>

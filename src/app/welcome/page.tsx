@@ -4,7 +4,11 @@ import { channelLinkFor, WHATSAPP } from "@/server/channel-links";
 import { AuthShell } from "../login/auth-shell";
 import { WelcomeChoices } from "./welcome-choices";
 
-export const metadata = { title: "Welcome · Builder" };
+import { getT } from "@/i18n/server";
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: t("Welcome · Builder") };
+}
 
 /**
  * Where a new account lands, from the sign-up form or from Google: carry on in
@@ -12,14 +16,15 @@ export const metadata = { title: "Welcome · Builder" };
  * signed in may come back to it.
  */
 export default async function WelcomePage() {
+  const t = await getT();
   const user = await requireUser();
   const linked = (await channelLinkFor(user.id, WHATSAPP)) !== null;
   const firstName = user.name.trim().split(/\s+/)[0] || user.name;
 
   return (
     <AuthShell
-      title={`Welcome, ${firstName}`}
-      lede="Your account is ready. Where would you like to talk to your assistant?"
+      title={t("Welcome, {name}", { name: firstName })}
+      lede={t("Your account is ready. Where would you like to talk to your assistant?")}
     >
       <WelcomeChoices businessNumber={env.whatsappBusinessNumber} linked={linked} />
     </AuthShell>

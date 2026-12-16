@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { Button, Field, Input, Select } from "@/components/ds";
 import { createUser, type CreateUserState } from "@/server/admin-actions";
 
+import { useT } from "@/i18n/client";
 const initialState: CreateUserState = {};
 
 /**
@@ -18,6 +19,7 @@ const initialState: CreateUserState = {};
  * name and password they had already typed correctly.
  */
 export function CreateUserForm({ plans }: { plans: { id: string; name: string }[] }) {
+  const t = useT();
   const [state, formAction, pending] = useActionState<CreateUserState, FormData>(
     createUser,
     initialState,
@@ -44,39 +46,39 @@ export function CreateUserForm({ plans }: { plans: { id: string; name: string }[
   return (
     <form action={formAction} className="flex flex-wrap items-end gap-3">
       <div className="w-40">
-        <Field label="Name">
+        <Field label={t("Name")}>
           <Input
             name="name"
             value={name}
             onChange={(event) => setName(event.target.value)}
-            placeholder="Jordan Lee"
+            placeholder={t("Jordan Lee")}
           />
         </Field>
       </div>
       <div className="w-56">
-        <Field label="Email">
+        <Field label={t("Email")}>
           <Input
             name="email"
             type="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            placeholder="jordan@example.com"
+            placeholder={t("jordan@example.com")}
           />
         </Field>
       </div>
       <div className="w-44">
-        <Field label="Password">
+        <Field label={t("Password")}>
           <Input
             name="password"
             type="text"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            placeholder="12+ characters"
+            placeholder={t("12+ characters")}
           />
         </Field>
       </div>
       <div className="w-32">
-        <Field label="Plan">
+        <Field label={t("Plan")}>
           <Select
             name="planId"
             value={planId}
@@ -97,23 +99,17 @@ export function CreateUserForm({ plans }: { plans: { id: string; name: string }[
         size="sm"
         disabled={pending || plans.length === 0}
       >
-        {pending ? "Creating…" : "Create account"}
+        {pending ? t("Creating…") : t("Create account")}
       </Button>
 
       {state.error ? (
-        <p className="w-full text-[13px] text-danger-ink">{state.error}</p>
+        <p className="w-full text-[13px] text-danger-ink">{t(state.error)}</p>
       ) : null}
       {state.createdEmail ? (
-        <p className="w-full text-[13px] text-ready-ink">
-          Created {state.createdEmail}. Share the password with them yourself —
-          this form does not keep it, and there is nowhere left to read it back
-          from.
-        </p>
+        <p className="w-full text-[13px] text-ready-ink">{t("Created {state_createdEmail}. Share the password with them yourself — this form does not keep it, and there is nowhere left to read it back from.", { state_createdEmail: state.createdEmail })}</p>
       ) : null}
       {plans.length === 0 ? (
-        <p className="w-full text-[13px] text-warn-ink">
-          No plans exist yet, so there is nothing to put a new account on.
-        </p>
+        <p className="w-full text-[13px] text-warn-ink">{t("No plans exist yet, so there is nothing to put a new account on.")}</p>
       ) : null}
     </form>
   );

@@ -9,8 +9,10 @@ import { Composer } from "@/components/app/composer";
 import { AppShell } from "@/components/app/app-shell";
 import { GuestLanding } from "@/components/app/guest-landing";
 import { readinessFor } from "@/lib/readiness";
-import { relativeDays } from "@/lib/readiness";
 
+import { getT } from "@/i18n/server";
+import { agoDays } from "@/i18n/format";
+import { msg } from "@/i18n/core";
 export async function generateMetadata(): Promise<Metadata> {
   const user = await currentUser();
   return {
@@ -21,12 +23,13 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const SUGGESTIONS = [
-  "Summarise this week's sales and send it to Teams",
-  "Turn this spreadsheet into an expense report",
-  "Draft 10 captions from our product page",
+  msg("Summarise this week's sales and send it to Teams"),
+  msg("Turn this spreadsheet into an expense report"),
+  msg("Draft 10 captions from our product page"),
 ];
 
 export default async function HomePage() {
+  const t = await getT();
   const user = await currentUser();
 
   if (!user) {
@@ -75,48 +78,34 @@ export default async function HomePage() {
     <AppShell>
       <div className="flex min-h-full flex-col">
         <header className="flex h-14 items-center justify-between px-4 md:pe-4 md:ps-5">
-          <div className="flex h-9 items-center gap-1.5 rounded-row px-2.5 text-base font-medium">
-            Builder <span className="font-normal text-ink-3">Auto</span>
+          <div className="flex h-9 items-center gap-1.5 rounded-row px-2.5 text-base font-medium">{t.rich("Builder {span}", { span: <span className="font-normal text-ink-3">{t("Auto")}</span> })}
             <ChevronDown size={16} strokeWidth={1.8} className="text-ink-3" />
           </div>
           <ButtonLink href="/tuning" tone="upgrade" size="sm" className="h-[34px]">
-            <Sparkles size={15} strokeWidth={1.8} />
-            Upgrade to Team
-          </ButtonLink>
+            <Sparkles size={15} strokeWidth={1.8} />{t("Upgrade to Team")}</ButtonLink>
         </header>
 
         <div className="flex flex-1 flex-col items-center px-5 pt-12 pb-16 md:px-10 md:pt-24">
-          <h1 className="text-center text-[30px] leading-tight font-medium tracking-[-0.02em]">
-            What do you want to get done?
-          </h1>
-          <p className="mt-2.5 max-w-[520px] text-center text-[15px] text-ink-2">
-            Describe the task. We match it to an agent you already own,
-            or suggest one from Discover.
-          </p>
+          <h1 className="text-center text-[30px] leading-tight font-medium tracking-[-0.02em]">{t("What do you want to get done?")}</h1>
+          <p className="mt-2.5 max-w-[520px] text-center text-[15px] text-ink-2">{t("Describe the task. We match it to an agent you already own, or suggest one from Discover.")}</p>
 
           <Composer
             className="mt-8"
-            suggestions={SUGGESTIONS}
+            suggestions={SUGGESTIONS.map((text) => t(text))}
             products={installations.map((installation) => ({
               id: installation.id,
               title: installation.product.title,
             }))}
           />
 
-          <p className="mt-2.5 text-xs text-ink-3">
-            Routine runs are included in your plan. Choosing a specific model spends
-            credits.
-          </p>
+          <p className="mt-2.5 text-xs text-ink-3">{t("Routine runs are included in your plan. Choosing a specific model spends credits.")}</p>
 
           <div className="mt-7 w-full max-w-[720px]">
             <div className="flex items-baseline justify-between px-1 pb-3">
-              <span className="text-[13px] font-medium text-ink-2">
-                In your workspace · ready to run{" "}
+              <span className="text-[13px] font-medium text-ink-2">{t("In your workspace · ready to run")}{" "}
                 <span className="font-normal text-ink-3">{ready.length}</span>
               </span>
-              <Link href="/tuning" className="text-[13px]">
-                See all
-              </Link>
+              <Link href="/tuning" className="text-[13px]">{t("See all")}</Link>
             </div>
 
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
@@ -131,7 +120,7 @@ export default async function HomePage() {
                     <Badge tone={readiness.tone}>
                       {readiness.tone === "partial"
                         ? `${readiness.missing.length} setup`
-                        : readiness.label}
+                        : t(readiness.label)}
                     </Badge>
                   </div>
                   <div>
@@ -140,12 +129,13 @@ export default async function HomePage() {
                     </div>
                     <div className="mt-0.5 text-xs text-ink-3">
                       {readiness.tone === "partial"
-                        ? `Connect ${readiness.missing[0]} to run`
-                        : `Agent · ${
-                            (runsByInstallation.get(installation.id) ?? 0) > 1
-                              ? `${runsByInstallation.get(installation.id)} runs`
-                              : `last run ${relativeDays(installation.lastRunAt)}`
-                          }`}
+                        ? t("Connect {name} to run", { name: readiness.missing[0] })
+                        : t("Agent · {name}", {
+                            name:
+                              (runsByInstallation.get(installation.id) ?? 0) > 1
+                                ? t("{n} runs", { n: runsByInstallation.get(installation.id) })
+                                : t("last run {when}", { when: agoDays(t, installation.lastRunAt) }),
+                          })}
                     </div>
                   </div>
                 </Link>

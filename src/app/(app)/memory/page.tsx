@@ -24,53 +24,62 @@ import {
   setAutoMemoryAction,
 } from "@/server/memory-actions";
 
-export const metadata = { title: "Memory · Builder" };
+import { getT } from "@/i18n/server";
+import type { Translate } from "@/i18n/core";
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: t("Memory · Builder") };
+}
 
 type Note = { text: string; tone: "ok" | "bad" };
 
 type ImportCounts = { imported: number; already: number; skipped: number };
 
-function noteFor(code: string | undefined, counts: ImportCounts): Note | null {
+function noteFor(t: Translate, code: string | undefined, counts: ImportCounts): Note | null {
   if (!code) return null;
   if (code.startsWith("sensitive-")) {
     return {
-      text: `Not saved: line ${code.slice("sensitive-".length)} looks like a password, key, long number, email, phone or link. Remove it and save again.`,
+      text: t("Not saved: line {n} looks like a password, key, long number, email, phone or link. Remove it and save again.", {
+        n: code.slice("sensitive-".length),
+      }),
       tone: "bad",
     };
   }
   if (code === "imported") {
-    const parts = [`Added ${counts.imported} ${counts.imported === 1 ? "line" : "lines"}.`];
-    if (counts.already > 0) parts.push(`${counts.already} already there.`);
+    const parts = [t.n("Added {n} line.|Added {n} lines.", counts.imported)];
+    if (counts.already > 0) parts.push(t("{n} already there.", { n: counts.already }));
     if (counts.skipped > 0) {
       parts.push(
-        `${counts.skipped} not added: each line must be short enough, and must not look like a password, key, number, email, phone or link.`,
+        t("{n} not added: each line must be short enough, and must not look like a password, key, number, email, phone or link.", {
+          n: counts.skipped,
+        }),
       );
     }
     return { text: parts.join(" "), tone: counts.imported > 0 || counts.already > 0 ? "ok" : "bad" };
   }
   if (code === "import_empty") {
     return {
-      text: "Nothing to add: no lines were found under the categories the export asks for. Paste the whole export and try again.",
+      text: t("Nothing to add: no lines were found under the categories the export asks for. Paste the whole export and try again."),
       tone: "bad",
     };
   }
   const notes: Record<string, Note> = {
-    saved: { text: "Saved.", tone: "ok" },
-    created: { text: "File created.", tone: "ok" },
-    renamed: { text: "Renamed.", tone: "ok" },
-    deleted: { text: "File deleted.", tone: "ok" },
-    cleared: { text: "Everything was deleted.", tone: "ok" },
-    too_long: { text: `Not saved: a file holds at most ${MAX_FILE_CHARS} characters.`, tone: "bad" },
-    full: { text: `That file is full (${MAX_FILE_CHARS} characters). Remove something first.`, tone: "bad" },
+    saved: { text: t("Saved."), tone: "ok" },
+    created: { text: t("File created."), tone: "ok" },
+    renamed: { text: t("Renamed."), tone: "ok" },
+    deleted: { text: t("File deleted."), tone: "ok" },
+    cleared: { text: t("Everything was deleted."), tone: "ok" },
+    too_long: { text: t("Not saved: a file holds at most {n} characters.", { n: MAX_FILE_CHARS }), tone: "bad" },
+    full: { text: t("That file is full ({n} characters). Remove something first.", { n: MAX_FILE_CHARS }), tone: "bad" },
     rejected: {
-      text: "That was not added: it looks like a password, a long number, an email, a phone or a link, or it is too short or too long.",
+      text: t("That was not added: it looks like a password, a long number, an email, a phone or a link, or it is too short or too long."),
       tone: "bad",
     },
-    exists: { text: "You already have a file with that name.", tone: "bad" },
-    limit: { text: `You can have at most ${MAX_FILES} files.`, tone: "bad" },
-    name: { text: "Give the file a name (up to 40 characters, no slashes).", tone: "bad" },
-    not_found: { text: "That file no longer exists.", tone: "bad" },
-    confirm: { text: "Tick the box to confirm.", tone: "bad" },
+    exists: { text: t("You already have a file with that name."), tone: "bad" },
+    limit: { text: t("You can have at most {n} files.", { n: MAX_FILES }), tone: "bad" },
+    name: { text: t("Give the file a name (up to 40 characters, no slashes)."), tone: "bad" },
+    not_found: { text: t("That file no longer exists."), tone: "bad" },
+    confirm: { text: t("Tick the box to confirm."), tone: "bad" },
   };
   return notes[code] ?? null;
 }
@@ -86,6 +95,7 @@ export default async function MemoryPage({
     skipped?: string;
   }>;
 }) {
+  const t = await getT();
   const user = await requireUser();
   const { file: fileParam, note, imported, already, skipped } = await searchParams;
   const counts: ImportCounts = {
@@ -98,16 +108,12 @@ export default async function MemoryPage({
     prisma.user.findUniqueOrThrow({ where: { id: user.id }, select: { memoryAuto: true } }),
   ]);
   const selected = files.find((f) => f.id === fileParam) ?? files[0] ?? null;
-  const message = noteFor(note, counts);
+  const message = noteFor(t, note, counts);
 
   return (
     <div className="px-5 py-5 lg:px-7">
-      <PageTitle title="Memory" meta={`· ${files.length} of ${MAX_FILES} files`} />
-      <p className="mt-2 max-w-2xl text-[13px] text-ink-2">
-        What the assistant knows about you, in every conversation, kept as a few small files you
-        can read and edit. Say &ldquo;remember that …&rdquo; and it adds a line to the right file.
-        Passwords, keys, card numbers, emails, phones and links are never saved.
-      </p>
+      <PageTitle title={t("Memory")} meta={`· ${files.length} of ${MAX_FILES} files`} />
+      <p className="mt-2 max-w-2xl text-[13px] text-ink-2">{t("What the assistant knows about you, in every conversation, kept as a few small files you can read and edit. Say “remember that …” and it adds a line to the right file. Passwords, keys, card numbers, emails, phones and links are never saved.")}</p>
 
       {message ? (
         <p
@@ -120,11 +126,11 @@ export default async function MemoryPage({
 
       <div className="mt-5 grid grid-cols-1 gap-7 lg:grid-cols-[260px_minmax(0,1fr)]">
         <div className="flex flex-col gap-3">
-          <nav aria-label="Memory files" className="flex flex-col gap-1">
+          <nav aria-label={t("Memory files")} className="flex flex-col gap-1">
             {files.length === 0 ? (
               <EmptyState
-                title="No files yet"
-                body='Say "remember that I run a coffee shop" in a conversation, or create a file below.'
+                title={t("No files yet")}
+                body={t("Say \"remember that I run a coffee shop\" in a conversation, or create a file below.")}
               />
             ) : (
               files.map((file) => (
@@ -145,27 +151,23 @@ export default async function MemoryPage({
 
           <Card className="p-3.5">
             <form action={createMemoryFileAction} className="flex flex-col gap-2">
-              <label className="text-[13px] font-medium" htmlFor="new-file">
-                New file
-              </label>
-              <Input id="new-file" name="name" maxLength={MAX_NAME_CHARS} placeholder="e.g. Clients" required />
-              <Button type="submit" size="sm" tone="secondary">
-                Create
-              </Button>
+              <label className="text-[13px] font-medium" htmlFor="new-file">{t("New file")}</label>
+              <Input id="new-file" name="name" maxLength={MAX_NAME_CHARS} placeholder={t("e.g. Clients")} required />
+              <Button type="submit" size="sm" tone="secondary">{t("Create")}</Button>
             </form>
           </Card>
 
           <Card className="p-3.5">
             <details>
-              <summary className="cursor-pointer text-[13px] font-medium">Import from another AI</summary>
+              <summary className="cursor-pointer text-[13px] font-medium">{t("Import from another AI")}</summary>
               <div className="mt-3 flex flex-col gap-3">
                 <div className="flex flex-col gap-2">
-                  <span className="text-[13px] font-medium">1. Copy this into your other assistant</span>
+                  <span className="text-[13px] font-medium">{t("1. Copy this into your other assistant")}</span>
                   <textarea
                     readOnly
                     value={IMPORT_PROMPT}
                     rows={5}
-                    aria-label="Export prompt"
+                    aria-label={t("Export prompt")}
                     className="w-full rounded-row border border-line bg-fill px-3 py-2 text-xs leading-5 text-ink-2"
                   />
                   <div>
@@ -173,9 +175,7 @@ export default async function MemoryPage({
                   </div>
                 </div>
                 <form action={importMemoryAction} className="flex flex-col gap-2">
-                  <label className="text-[13px] font-medium" htmlFor="import-text">
-                    2. Paste its answer here
-                  </label>
+                  <label className="text-[13px] font-medium" htmlFor="import-text">{t("2. Paste its answer here")}</label>
                   <textarea
                     id="import-text"
                     name="text"
@@ -183,16 +183,12 @@ export default async function MemoryPage({
                     maxLength={MAX_IMPORT_CHARS}
                     rows={6}
                     spellCheck={false}
-                    placeholder="Paste the whole answer, including the headings"
+                    placeholder={t("Paste the whole answer, including the headings")}
                     className="w-full rounded-row border border-line bg-canvas px-3 py-2 text-xs leading-5 placeholder:text-ink-3 focus:border-ink focus:outline-none"
                   />
-                  <span className="text-xs text-ink-3">
-                    Instructions, identity, career, projects and preferences are added to the matching files.
-                  </span>
+                  <span className="text-xs text-ink-3">{t("Instructions, identity, career, projects and preferences are added to the matching files.")}</span>
                   <div>
-                    <Button type="submit" size="sm">
-                      Add to memory
-                    </Button>
+                    <Button type="submit" size="sm">{t("Add to memory")}</Button>
                   </div>
                 </form>
               </div>
@@ -204,17 +200,10 @@ export default async function MemoryPage({
               <input type="hidden" name="file" value={selected?.id ?? ""} />
               <label className="flex items-start gap-2 text-[13px]">
                 <input type="checkbox" name="auto" defaultChecked={profile.memoryAuto} className="mt-0.5" />
-                <span>
-                  Learn from my messages
-                  <span className="block text-xs text-ink-3">
-                    Lasting facts you state about yourself are added to the right file automatically.
-                    What you ask to remember is added either way.
-                  </span>
+                <span>{t.rich("Learn from my messages{span}", { span: <span className="block text-xs text-ink-3">{t("Lasting facts you state about yourself are added to the right file automatically. What you ask to remember is added either way.")}</span> })}
                 </span>
               </label>
-              <Button type="submit" size="sm" tone="secondary">
-                Save
-              </Button>
+              <Button type="submit" size="sm" tone="secondary">{t("Save")}</Button>
             </form>
           </Card>
 
@@ -222,12 +211,8 @@ export default async function MemoryPage({
             <Card className="p-3.5">
               <form action={clearMemoriesAction} className="flex flex-col gap-2">
                 <label className="flex items-center gap-2 text-[13px]">
-                  <input type="checkbox" name="confirm" value="yes" />
-                  Delete all my files
-                </label>
-                <Button type="submit" size="sm" tone="secondary">
-                  Delete all
-                </Button>
+                  <input type="checkbox" name="confirm" value="yes" />{t("Delete all my files")}</label>
+                <Button type="submit" size="sm" tone="secondary">{t("Delete all")}</Button>
               </form>
             </Card>
           ) : null}
@@ -243,8 +228,11 @@ export default async function MemoryPage({
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h2 className="text-base font-medium">{selected.name}</h2>
                   <span className="text-xs text-ink-3">
-                    {selected.content.length} of {MAX_FILE_CHARS} characters · updated{" "}
-                    {selected.updatedAt.toISOString().slice(0, 10)}
+                    {t("{n} of {max} characters · updated {date}", {
+                      n: selected.content.length,
+                      max: MAX_FILE_CHARS,
+                      date: selected.updatedAt.toISOString().slice(0, 10),
+                    })}
                   </span>
                 </div>
                 <textarea
@@ -253,14 +241,12 @@ export default async function MemoryPage({
                   rows={14}
                   spellCheck={false}
                   aria-label={`${selected.name} file`}
-                  placeholder="One thing per line, for example: I run a coffee shop in Riyadh"
+                  placeholder={t("One thing per line, for example: I run a coffee shop in Riyadh")}
                   className="w-full rounded-row border border-line bg-canvas px-3 py-2 text-sm leading-6 placeholder:text-ink-3 focus:border-ink focus:outline-none"
                 />
                 <div className="flex items-center gap-3">
-                  <Button type="submit" size="sm">
-                    Save file
-                  </Button>
-                  <span className="text-xs text-ink-3">Edit freely; one fact per line works best.</span>
+                  <Button type="submit" size="sm">{t("Save file")}</Button>
+                  <span className="text-xs text-ink-3">{t("Edit freely; one fact per line works best.")}</span>
                 </div>
               </form>
             </Card>
@@ -269,14 +255,11 @@ export default async function MemoryPage({
               <form action={addMemoryLineAction} className="flex flex-wrap items-end gap-2">
                 <input type="hidden" name="id" value={selected.id} />
                 <div className="min-w-0 flex-1">
-                  <label className="text-[13px] font-medium" htmlFor="add-line">
-                    Add a line to {selected.name}
+                  <label className="text-[13px] font-medium" htmlFor="add-line">{t("Add a line to {selected_name}", { selected_name: selected.name })}
                   </label>
-                  <Input id="add-line" name="content" maxLength={240} placeholder="e.g. I prefer short answers" required />
+                  <Input id="add-line" name="content" maxLength={240} placeholder={t("e.g. I prefer short answers")} required />
                 </div>
-                <Button type="submit" size="sm" tone="secondary">
-                  Add
-                </Button>
+                <Button type="submit" size="sm" tone="secondary">{t("Add")}</Button>
               </form>
             </Card>
 
@@ -284,25 +267,17 @@ export default async function MemoryPage({
               <Card className="p-4">
                 <form action={renameMemoryFileAction} className="flex flex-col gap-2">
                   <input type="hidden" name="id" value={selected.id} />
-                  <label className="text-[13px] font-medium" htmlFor="rename-file">
-                    Rename
-                  </label>
+                  <label className="text-[13px] font-medium" htmlFor="rename-file">{t("Rename")}</label>
                   <Input id="rename-file" name="name" defaultValue={selected.name} maxLength={MAX_NAME_CHARS} required />
-                  <Button type="submit" size="sm" tone="secondary">
-                    Rename
-                  </Button>
+                  <Button type="submit" size="sm" tone="secondary">{t("Rename")}</Button>
                 </form>
               </Card>
               <Card className="p-4">
                 <form action={deleteMemoryFileAction} className="flex flex-col gap-2">
                   <input type="hidden" name="id" value={selected.id} />
                   <label className="flex items-center gap-2 text-[13px]">
-                    <input type="checkbox" name="confirm" value="yes" />
-                    Delete this file
-                  </label>
-                  <Button type="submit" size="sm" tone="secondary">
-                    Delete file
-                  </Button>
+                    <input type="checkbox" name="confirm" value="yes" />{t("Delete this file")}</label>
+                  <Button type="submit" size="sm" tone="secondary">{t("Delete file")}</Button>
                 </form>
               </Card>
             </div>

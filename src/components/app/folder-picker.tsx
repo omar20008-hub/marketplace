@@ -4,17 +4,19 @@ import { useCallback, useEffect, useState } from "react";
 import { ChevronRight, Folder, Loader2 } from "lucide-react";
 import { Button, Input } from "@/components/ds";
 
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/core";
 export type PickedFolder = { id: string; name: string };
 type Crumb = { id: string; name: string };
 
-const ROOT: Crumb = { id: "root", name: "My Drive" };
-const SHARED: Crumb = { id: "shared", name: "Shared with me" };
+const ROOT: Crumb = { id: "root", name: msg("My Drive") };
+const SHARED: Crumb = { id: "shared", name: msg("Shared with me") };
 
 const MESSAGES: Record<string, string> = {
-  not_connected: "Connect your Google Suite first.",
-  not_a_folder: "That is not a folder this Google account can open.",
-  bad_parent: "That folder could not be opened.",
-  drive_unavailable: "Google Drive could not be reached. Try again in a moment.",
+  not_connected: msg("Connect your Google Suite first."),
+  not_a_folder: msg("That is not a folder this Google account can open."),
+  bad_parent: msg("That folder could not be opened."),
+  drive_unavailable: msg("Google Drive could not be reached. Try again in a moment."),
 };
 
 /**
@@ -36,6 +38,7 @@ export function FolderPicker({
   value: PickedFolder | null;
   onChange: (folder: PickedFolder) => void;
 }) {
+  const t = useT();
   const [trail, setTrail] = useState<Crumb[]>([ROOT]);
   const [folders, setFolders] = useState<PickedFolder[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -94,14 +97,13 @@ export function FolderPicker({
       {value ? (
         <p className="flex items-center gap-2 rounded-row bg-ready-tint px-3 py-2 text-[13px] text-ready-ink">
           <Folder size={15} strokeWidth={1.8} />
-          <span className="min-w-0 flex-1 truncate">
-            Selected: <span className="font-medium">{value.name}</span>
+          <span className="min-w-0 flex-1 truncate">{t("Selected:")}<span className="font-medium">{value.name}</span>
           </span>
         </p>
       ) : null}
 
       <div className="flex items-center justify-between gap-2">
-        <nav aria-label="Folder path" className="flex min-w-0 flex-wrap items-center gap-1 text-[13px]">
+        <nav aria-label={t("Folder path")} className="flex min-w-0 flex-wrap items-center gap-1 text-[13px]">
           {trail.map((crumb, index) => (
             <span key={crumb.id} className="flex items-center gap-1">
               {index > 0 ? <ChevronRight size={13} className="text-ink-3 rtl:-scale-x-100" /> : null}
@@ -115,7 +117,7 @@ export function FolderPicker({
                     : "text-ink-2 underline-offset-2 hover:underline"
                 }
               >
-                {crumb.name}
+                                {t(crumb.name)}
               </button>
             </span>
           ))}
@@ -129,7 +131,7 @@ export function FolderPicker({
             tone={value?.id === current.id ? "primary" : "secondary"}
             onClick={() => onChange({ id: current.id, name: current.name })}
           >
-            {value?.id === current.id ? "Selected" : "Select this folder"}
+            {value?.id === current.id ? t("Selected") : t("Select this folder")}
           </Button>
         ) : null}
       </div>
@@ -137,12 +139,11 @@ export function FolderPicker({
       <div className="max-h-64 overflow-y-auto rounded-card border border-selected">
         {error ? (
           <p role="alert" className="p-3 text-[13px] text-danger-ink">
-            {error}
+                        {t(error)}
           </p>
         ) : folders === null ? (
           <p className="flex items-center gap-2 p-3 text-[13px] text-ink-3">
-            <Loader2 size={14} className="animate-spin" /> Loading folders…
-          </p>
+            <Loader2 size={14} className="animate-spin" />{t("Loading folders…")}</p>
         ) : (
           <ul>
             {current.id === "root" ? (
@@ -153,13 +154,13 @@ export function FolderPicker({
                   className="flex w-full items-center gap-2 px-3 py-2.5 text-start text-sm hover:bg-fill"
                 >
                   <Folder size={16} strokeWidth={1.8} className="text-ink-3" />
-                  <span className="flex-1">Shared with me</span>
+                  <span className="flex-1">{t("Shared with me")}</span>
                   <ChevronRight size={14} className="text-ink-3 rtl:-scale-x-100" />
                 </button>
               </li>
             ) : null}
             {folders.length === 0 && current.id !== "root" ? (
-              <li className="p-3 text-[13px] text-ink-3">No folders here.</li>
+              <li className="p-3 text-[13px] text-ink-3">{t("No folders here.")}</li>
             ) : null}
             {folders.map((folder) => (
               <li
@@ -180,7 +181,7 @@ export function FolderPicker({
                   tone={value?.id === folder.id ? "primary" : "secondary"}
                   onClick={() => onChange(folder)}
                 >
-                  {value?.id === folder.id ? "Selected" : "Select"}
+                  {value?.id === folder.id ? t("Selected") : t("Select")}
                 </Button>
               </li>
             ))}
@@ -199,12 +200,10 @@ export function FolderPicker({
               void resolveLink();
             }
           }}
-          placeholder="…or paste a folder link"
-          aria-label="Folder link"
+          placeholder={t("…or paste a folder link")}
+          aria-label={t("Folder link")}
         />
-        <Button type="button" size="sm" tone="secondary" className="flex-none whitespace-nowrap" disabled={resolving || !link.trim()} onClick={resolveLink}>
-          Use link
-        </Button>
+        <Button type="button" size="sm" tone="secondary" className="flex-none whitespace-nowrap" disabled={resolving || !link.trim()} onClick={resolveLink}>{t("Use link")}</Button>
       </div>
     </div>
   );

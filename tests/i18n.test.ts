@@ -22,7 +22,7 @@ function sources(dir: string): string[] {
   });
 }
 
-const CALL = /(?<![\w.])t(?:\.n)?\(\s*"((?:\\.|[^"\\])*)"/g;
+const CALL = /(?<![\w.])(?:t(?:\.(?:n|rich))?|msg)\(\s*"((?:\\.|[^"\\])*)"/g;
 
 function usedKeys() {
   const used = new Map<string, string>();
@@ -47,11 +47,11 @@ describe("Arabic dictionary", () => {
     ).toEqual([]);
   });
 
-  it("keeps the placeholders of the English text", () => {
+  it("uses only the placeholders of the English text", () => {
+    // Arabic may leave one out ({s} for a plural "s" has no Arabic counterpart) but never invent one.
     const wrong = Object.entries(ar).filter(([key, value]) => {
       const english = key.split("|").flatMap(placeholders);
-      const arabic = value.split("|").flatMap(placeholders);
-      return new Set(english).size !== new Set(arabic).size || arabic.some((p) => !english.includes(p));
+      return value.split("|").flatMap(placeholders).some((p) => !english.includes(p));
     });
     expect(wrong.map(([key]) => key)).toEqual([]);
   });
@@ -62,6 +62,13 @@ describe("Arabic dictionary", () => {
 });
 
 describe("translate", () => {
+  it("matches a server sentence against a placeholder key", () => {
+    const t = makeTranslate("ar", { "Try again in {n} minute{s}.": "حاول بعد {n} دقيقة." });
+    expect(t("Try again in 3 minutes.")).toBe("حاول بعد 3 دقيقة.");
+    expect(t("Try again in 1 minute.")).toBe("حاول بعد 1 دقيقة.");
+    expect(t("Something else entirely")).toBe("Something else entirely");
+  });
+
   const t = makeTranslate("ar", { "Hello {name}": "مرحبًا {name}", "{n} agent|{n} agents": "لا وكلاء|وكيل واحد|وكيلان|{n} وكلاء|{n} وكيلًا|{n} وكيل" });
   const en = makeTranslate("en", { "Hello {name}": "مرحبًا {name}" });
 

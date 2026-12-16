@@ -34,3 +34,11 @@ export function useT(): Translate {
 export function useLocale(): Locale {
   return useContext(I18nContext).locale;
 }
+
+/**
+ * Translates one string inside a component that also renders on the server (a design-system
+ * piece, say), where the `useT` hook cannot be called. `<T text={msg("· required")} />`
+ */
+export function T({ text }: { text: string }) {
+  return <>{useT()(text)}</>;
+}

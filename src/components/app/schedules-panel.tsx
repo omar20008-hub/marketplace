@@ -27,6 +27,7 @@ import {
   type ScheduleState,
 } from "@/server/schedule-actions";
 
+import { useT } from "@/i18n/client";
 export type ScheduleRow = {
   id: string;
   label: string;
@@ -57,6 +58,7 @@ export function SchedulesPanel({
   schedules: ScheduleRow[];
   installations: SchedulableInstallation[];
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [cadence, setCadence] = useState<Cadence>("daily");
   const [weekday, setWeekday] = useState("1");
@@ -81,15 +83,11 @@ export function SchedulesPanel({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <FootNote>
-          Times are UTC. A schedule runs on the same checks as the Run button, so
-          one that is over your plan limit or missing a connection is stopped
-          before anything is spent.
-        </FootNote>
+        <FootNote>{t("Times are UTC. A schedule runs on the same checks as the Run button, so one that is over your plan limit or missing a connection is stopped before anything is spent.")}</FootNote>
         {installations.length > 0 ? (
           <Button size="sm" type="button" onClick={() => setOpen((was) => !was)}>
             <CalendarClock size={15} strokeWidth={1.8} />
-            {open ? "Cancel" : "New schedule"}
+            {open ? t("Cancel") : t("New schedule")}
           </Button>
         ) : null}
       </div>
@@ -108,10 +106,10 @@ export function SchedulesPanel({
             action={formAction}
             className="flex flex-col gap-4"
           >
-            <SectionLabel>New schedule</SectionLabel>
+            <SectionLabel>{t("New schedule")}</SectionLabel>
 
             <label className="flex flex-col gap-1.5">
-              <span className="text-[13px] font-medium">Product</span>
+              <span className="text-[13px] font-medium">{t("Product")}</span>
               <select
                 name="installationId"
                 value={installationId}
@@ -133,7 +131,7 @@ export function SchedulesPanel({
 
             <div className="flex flex-wrap gap-3">
               <label className="flex flex-1 flex-col gap-1.5">
-                <span className="text-[13px] font-medium">How often</span>
+                <span className="text-[13px] font-medium">{t("How often")}</span>
                 <select
                   name="cadence"
                   value={cadence}
@@ -142,7 +140,7 @@ export function SchedulesPanel({
                 >
                   {CADENCES.map((item) => (
                     <option key={item} value={item}>
-                      {CADENCE_LABELS[item]}
+                                            {t(CADENCE_LABELS[item])}
                     </option>
                   ))}
                 </select>
@@ -150,7 +148,7 @@ export function SchedulesPanel({
 
               {cadence === "weekly" ? (
                 <label className="flex flex-1 flex-col gap-1.5">
-                  <span className="text-[13px] font-medium">Day</span>
+                  <span className="text-[13px] font-medium">{t("Day")}</span>
                   <select
                     name="weekday"
                     value={weekday}
@@ -158,7 +156,7 @@ export function SchedulesPanel({
                     className="h-10 rounded-row border border-line bg-canvas px-3 text-sm"
                   >
                     {DAY_NAMES.map((day, index) => (
-                      <option key={day} value={index}>
+                      <option key=                        {t(day)} value={index}>
                         {day}
                       </option>
                     ))}
@@ -168,7 +166,7 @@ export function SchedulesPanel({
 
               {cadence !== "hourly" ? (
                 <label className="flex flex-1 flex-col gap-1.5">
-                  <span className="text-[13px] font-medium">Time · UTC</span>
+                  <span className="text-[13px] font-medium">{t("Time · UTC")}</span>
                   <Input
                     name="time"
                     type="time"
@@ -183,15 +181,13 @@ export function SchedulesPanel({
 
             {chosen && chosen.fields.length > 0 ? (
               <div className="flex flex-col gap-3 border-t border-selected pt-3">
-                <SectionLabel className="text-ink-3">
-                  What it should run with, every time
-                </SectionLabel>
+                <SectionLabel className="text-ink-3">{t("What it should run with, every time")}</SectionLabel>
                 {chosen.fields.map((field) => (
                   <label key={field.name} className="flex flex-col gap-1.5">
                     <span className="text-[13px] font-medium">
                       {field.label}
                       {field.required ? (
-                        <span className="ms-1 font-normal text-ink-3">· required</span>
+                        <span className="ms-1 font-normal text-ink-3">{t("· required")}</span>
                       ) : null}
                     </span>
                     <Input
@@ -214,12 +210,12 @@ export function SchedulesPanel({
             ) : null}
 
             {state.error ? (
-              <p className="text-[13px] text-danger-ink">{state.error}</p>
+              <p className="text-[13px] text-danger-ink">{t(state.error)}</p>
             ) : null}
 
             <div className="flex justify-end">
               <Button size="sm" type="submit" disabled={pending}>
-                {pending ? "Saving…" : "Create schedule"}
+                {pending ? t("Saving…") : t("Create schedule")}
               </Button>
             </div>
           </form>
@@ -229,18 +225,18 @@ export function SchedulesPanel({
       {schedules.length === 0 ? (
         <p className="py-12 text-center text-sm text-ink-3">
           {installations.length === 0
-            ? "Add something to your workspace first, then you can put it on a schedule."
-            : "No schedules yet."}
+            ? t("Add something to your workspace first, then you can put it on a schedule.")
+            : t("No schedules yet.")}
         </p>
       ) : (
         <Table>
           <thead>
             <tr>
-              <Th>Product</Th>
-              <Th>When</Th>
-              <Th>Next run</Th>
-              <Th>Last status</Th>
-              <Th>State</Th>
+              <Th>{t("Product")}</Th>
+              <Th>{t("When")}</Th>
+              <Th>{t("Next run")}</Th>
+              <Th>{t("Last status")}</Th>
+              <Th>{t("State")}</Th>
               <Th> </Th>
             </tr>
           </thead>
@@ -248,14 +244,14 @@ export function SchedulesPanel({
             {schedules.map((schedule) => (
               <tr key={schedule.id}>
                 <Td>{schedule.productTitle}</Td>
-                <Td className="text-ink-2">{schedule.label}</Td>
+                <Td className="text-ink-2">{t(schedule.label)}</Td>
                 <Td className="text-ink-2">
                   {schedule.enabled ? (schedule.nextRunAt ?? "—") : "—"}
                 </Td>
-                <Td className="text-ink-2">{schedule.lastStatus ?? "Not yet run"}</Td>
+                <Td className="text-ink-2">{schedule.lastStatus ?? t("Not yet run")}</Td>
                 <Td>
                   <Badge tone={schedule.enabled ? "ready" : "neutral"}>
-                    {schedule.enabled ? "On" : "Paused"}
+                    {schedule.enabled ? t("On") : t("Paused")}
                   </Badge>
                 </Td>
                 <Td>
@@ -264,8 +260,8 @@ export function SchedulesPanel({
                       <input type="hidden" name="scheduleId" value={schedule.id} />
                       <button
                         type="submit"
-                        title="Run now"
-                        aria-label={`Run ${schedule.productTitle} now`}
+                        title={t("Run now")}
+                        aria-label={t("Run {name} now", { name: schedule.productTitle })}
                         className="flex size-8 items-center justify-center rounded-row text-ink-2 hover:bg-fill hover:text-ink"
                       >
                         <Play size={15} strokeWidth={1.8} />
@@ -282,7 +278,7 @@ export function SchedulesPanel({
                         type="submit"
                         className="h-8 rounded-full px-3 text-[13px] text-ink-2 hover:bg-fill hover:text-ink"
                       >
-                        {schedule.enabled ? "Pause" : "Resume"}
+                        {schedule.enabled ? t("Pause") : t("Resume")}
                       </button>
                     </form>
 
@@ -290,8 +286,8 @@ export function SchedulesPanel({
                       <input type="hidden" name="scheduleId" value={schedule.id} />
                       <button
                         type="submit"
-                        title="Delete"
-                        aria-label={`Delete the schedule for ${schedule.productTitle}`}
+                        title={t("Delete")}
+                        aria-label={t("Delete the schedule for {name}", { name: schedule.productTitle })}
                         className="flex size-8 items-center justify-center rounded-row text-ink-2 hover:bg-danger-tint hover:text-danger-ink"
                       >
                         <Trash2 size={15} strokeWidth={1.8} />

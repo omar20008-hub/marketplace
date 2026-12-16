@@ -1,16 +1,20 @@
+"use client";
+
 import { GoogleIcon } from "./google-icon";
 
+import { useT } from "@/i18n/client";
 /**
  * "Continue with Google", on both the sign-in and the sign-up form. One route
  * serves both: it signs an existing address in and creates an account for a
  * new one.
  */
 export function GoogleButton({ label }: { label: string }) {
+  const t = useT();
   return (
     <>
       <div className="mt-6 flex items-center gap-3">
         <div className="flex-1 border-t border-selected" />
-        <p className="text-xs text-ink-3">or</p>
+        <p className="text-xs text-ink-3">{t("or")}</p>
         <div className="flex-1 border-t border-selected" />
       </div>
 

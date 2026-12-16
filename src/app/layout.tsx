@@ -4,7 +4,7 @@ import "./globals.css";
 import { ar } from "@/i18n/dictionary";
 import { directionOf } from "@/i18n/core";
 import { I18nProvider } from "@/i18n/client";
-import { getLocale } from "@/i18n/server";
+import { getLocale, getT } from "@/i18n/server";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -22,11 +22,13 @@ const arabic = Noto_Sans_Arabic({
   subsets: ["arabic"],
 });
 
-export const metadata: Metadata = {
-  title: "Builder",
-  description:
-    "Agents you can run, from a marketplace you can trust.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return {
+    title: "Builder",
+    description: t("Agents you can run, from a marketplace you can trust."),
+  };
+}
 
 export default async function RootLayout({
   children,

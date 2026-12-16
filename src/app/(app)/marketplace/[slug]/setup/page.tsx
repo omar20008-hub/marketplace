@@ -15,7 +15,11 @@ import { connectErrorText, GOOGLE_DRIVE_CREDENTIAL } from "@/lib/google-oauth";
 import { isPlatformHeld } from "@/lib/credentials";
 import { SetupWizard, type SetupRequirement } from "./wizard";
 
-export const metadata = { title: "Add to workspace · Builder" };
+import { getT } from "@/i18n/server";
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: t("Add to workspace · Builder") };
+}
 
 export default async function SetupPage({
   params,

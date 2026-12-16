@@ -3,11 +3,13 @@
 import { useState } from "react";
 import { Button } from "@/components/ds";
 
+import { useT } from "@/i18n/client";
 /**
  * Copies the export prompt for the person to run in their other assistant. If the
  * browser will not write to the clipboard, the text is still in the box to select by hand.
  */
 export function CopyPrompt({ text }: { text: string }) {
+  const t = useT();
   const [copied, setCopied] = useState(false);
 
   async function copy() {
@@ -22,7 +24,7 @@ export function CopyPrompt({ text }: { text: string }) {
 
   return (
     <Button type="button" size="sm" tone="secondary" onClick={copy}>
-      {copied ? "Copied" : "Copy prompt"}
+      {copied ? t("Copied") : t("Copy prompt")}
     </Button>
   );
 }

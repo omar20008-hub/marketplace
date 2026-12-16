@@ -2,6 +2,8 @@ import clsx from "clsx";
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 
+import { T } from "@/i18n/client";
+import { msg } from "@/i18n/core";
 /**
  * Builder design system v1, transcribed from frame 1a of the design canvas.
  *
@@ -256,7 +258,7 @@ export function Field({
     <label className="flex flex-col gap-1.5">
       <span className="text-[13px] font-medium">
         {label}
-        {required ? <span className="ms-1 text-ink-3">· required</span> : null}
+        {required ? <span className="ms-1 text-ink-3"><T text={msg("· required")} /></span> : null}
       </span>
       {children}
       {hint ? <span className="text-xs text-ink-3">{hint}</span> : null}

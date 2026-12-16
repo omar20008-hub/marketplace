@@ -9,9 +9,11 @@ import {
   Mono,
 } from "@/components/ds";
 import { provideInputs } from "@/server/run-actions";
-import { formatBytes, formatDate, formatDuration } from "@/lib/readiness";
+
 import type { RunResult, StepStatus } from "@/generated/prisma";
 
+import { getT } from "@/i18n/server";
+import { fmtBytes, fmtDate, fmtDuration } from "@/i18n/format";
 type Step = { idx: number; label: string; status: StepStatus; durationMs: number | null };
 
 type Artifact = {
@@ -57,7 +59,8 @@ function extension(name: string) {
   return (parts.length > 1 ? parts.at(-1)! : "file").toUpperCase().slice(0, 4);
 }
 
-export function RunCard({ run }: { run: RunCardData }) {
+export async function RunCard({ run }: { run: RunCardData }) {
+  const t = await getT();
   const done = run.steps.filter((step) => step.status === "DONE").length;
   const isRunning = run.result === "RUNNING";
 
@@ -74,30 +77,24 @@ export function RunCard({ run }: { run: RunCardData }) {
           <div className="min-w-0 flex-1">
             <div className="text-sm font-medium">
               {storageLimit
-                ? "Blocked — storage is full"
+                ? t("Blocked — storage is full")
                 : planLimit
-                  ? "Blocked — monthly run limit reached"
-                  : "Blocked — a connection needs attention"}
+                  ? t("Blocked — monthly run limit reached")
+                  : t("Blocked — a connection needs attention")}
             </div>
             <p className="mt-1 text-[13px] leading-relaxed text-ink-2">
-              {run.message}
+              {t(run.message ?? "")}
             </p>
           </div>
         </div>
         <div className="flex flex-wrap gap-2 sm:ps-[52px]">
           {planLimit ? (
             <>
-              <ButtonLink href="/pricing" size="sm">
-                See plan options
-              </ButtonLink>
-              <Button tone="secondary" size="sm">
-                Notify me when it resets
-              </Button>
+              <ButtonLink href="/pricing" size="sm">{t("See plan options")}</ButtonLink>
+              <Button tone="secondary" size="sm">{t("Notify me when it resets")}</Button>
             </>
           ) : (
-            <ButtonLink href="/tuning?tab=connectors" size="sm">
-              Reconnect
-            </ButtonLink>
+            <ButtonLink href="/tuning?tab=connectors" size="sm">{t("Reconnect")}</ButtonLink>
           )}
         </div>
       </Card>
@@ -113,9 +110,8 @@ export function RunCard({ run }: { run: RunCardData }) {
       <Card className="flex flex-col gap-3 p-4">
         <div>
           <div className="text-sm font-medium">
-            {run.product.title} needs a few details
-          </div>
-          <p className="mt-1 text-[13px] text-ink-2">{run.message}</p>
+            {t("{run_product_title} needs a few details", { run_product_title: run.product.title })}</div>
+          <p className="mt-1 text-[13px] text-ink-2">{t(run.message ?? "")}</p>
         </div>
         <form action={provideInputs} className="flex flex-col gap-3">
           <input type="hidden" name="runId" value={run.id} />
@@ -124,9 +120,9 @@ export function RunCard({ run }: { run: RunCardData }) {
               <span className="text-[13px] font-medium">
                 {field.label}
                 {field.required !== false ? (
-                  <span className="ms-1 font-normal text-ink-3">· required</span>
+                  <span className="ms-1 font-normal text-ink-3">{t("· required")}</span>
                 ) : field.note ? (
-                  <span className="ms-1 font-normal text-ink-3">· {field.note}</span>
+                  <span className="ms-1 font-normal text-ink-3">· {t(field.note)}</span>
                 ) : null}
               </span>
               <Input
@@ -136,9 +132,7 @@ export function RunCard({ run }: { run: RunCardData }) {
               />
             </label>
           ))}
-          <Button type="submit" size="sm" className="self-start">
-            Run with these
-          </Button>
+          <Button type="submit" size="sm" className="self-start">{t("Run with these")}</Button>
         </form>
         <Mono>
           run {run.runId} · nothing was spent
@@ -153,35 +147,31 @@ export function RunCard({ run }: { run: RunCardData }) {
     <div className="flex flex-col gap-4">
       <Card className="flex flex-col gap-3 p-4">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <span className="text-xs text-ink-3">Matched from your workspace</span>
+          <span className="text-xs text-ink-3">{t("Matched from your workspace")}</span>
           <span className="text-sm font-medium">{run.product.title}</span>
-          <span className="text-xs text-ink-3">
-            · Agent · v
-            {run.productVersion}
+          <span className="text-xs text-ink-3">{t("· Agent · v{run_productVersion}", { run_productVersion: run.productVersion })}
           </span>
           <Badge tone={failed ? "blocked" : "ready"}>
-            {failed ? "Failed" : "Ready"}
+            {failed ? t("Failed") : t("Ready")}
           </Badge>
-          <a href={`/marketplace/${run.product.slug}`} className="ms-auto text-[13px]">
-            Change product
-          </a>
+          <a href={`/marketplace/${run.product.slug}`} className="ms-auto text-[13px]">{t("Change product")}</a>
         </div>
 
         <div className="border-t border-selected pt-3">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <span className="text-[13px] font-medium">
               {isRunning
-                ? `Running · step ${done + 1} of ${run.steps.length}`
+                ? t("Running · step {n} of {total}", { n: done + 1, total: run.steps.length })
                 : run.result === "PARTIAL"
-                  ? "Partial success"
+                  ? t("Partial success")
                   : run.result === "STOPPED"
-                    ? `Stopped · ${run.errorType}`
+                    ? t("Stopped · {reason}", { reason: run.errorType })
                     : failed
-                      ? `Failed · ${run.errorType ?? "error"}`
-                      : "Done"}
+                      ? t("Failed · {reason}", { reason: run.errorType ?? "error" })
+                      : t("Done")}
             </span>
             <Mono>
-              started {formatDate(run.startedAt)} · {formatDuration(run.durationMs)}
+              started {fmtDate(t, run.startedAt)} · {fmtDuration(t, run.durationMs)}
             </Mono>
           </div>
 
@@ -196,7 +186,7 @@ export function RunCard({ run }: { run: RunCardData }) {
                       : "text-ink"
                   }
                 >
-                  {step.label}
+                                    {t(step.label)}
                 </span>
                 {/* Synthesised steps carry no timing of their own; an empty
                     column is more honest than a row of dashes. */}
@@ -206,7 +196,7 @@ export function RunCard({ run }: { run: RunCardData }) {
                     : step.status === "RUNNING"
                       ? "running"
                       : step.durationMs !== null
-                        ? formatDuration(step.durationMs)
+                        ? fmtDuration(t, step.durationMs)
                         : ""}
                 </span>
               </li>
@@ -215,12 +205,8 @@ export function RunCard({ run }: { run: RunCardData }) {
 
           {isRunning ? (
             <div className="mt-3 flex items-center justify-between gap-3 border-t border-dashed border-selected pt-3">
-              <span className="text-xs text-ink-3">
-                We&apos;ll notify you when it finishes. Safe to close.
-              </span>
-              <Button tone="secondary" size="sm">
-                Cancel run
-              </Button>
+              <span className="text-xs text-ink-3">{t("We'll notify you when it finishes. Safe to close.")}</span>
+              <Button tone="secondary" size="sm">{t("Cancel run")}</Button>
             </div>
           ) : null}
         </div>
@@ -237,12 +223,11 @@ export function RunCard({ run }: { run: RunCardData }) {
               )}
             </span>
             <div className="min-w-0 flex-1">
-              <div className="text-sm font-medium">Result · saved</div>
+              <div className="text-sm font-medium">{t("Result · saved")}</div>
               <div className="mt-0.5 truncate text-xs text-ink-3">
-                {artifact.name} · {formatBytes(artifact.sizeBytes)} · Platform
-                storage
+                {artifact.name} · {fmtBytes(t, artifact.sizeBytes)} · {t("Platform storage")}
                 {artifact.deliveredTo.length > 0
-                  ? ` · copy delivered to ${artifact.deliveredTo.join(", ")}`
+                  ? ` · ${t("copy delivered to {places}", { places: artifact.deliveredTo.join(", ") })}`
                   : ""}
               </div>
             </div>
@@ -252,24 +237,20 @@ export function RunCard({ run }: { run: RunCardData }) {
                 target="_blank"
                 rel="noopener"
                 size="sm"
-              >
-                Open
-              </ButtonAnchor>
+              >{t("Open")}</ButtonAnchor>
               <ButtonAnchor
                 href={`/api/artifacts/${artifact.id}?download=1`}
                 download={artifact.name}
                 tone="secondary"
                 size="sm"
               >
-                <Download size={15} strokeWidth={1.8} />
-                Download
-              </ButtonAnchor>
+                <Download size={15} strokeWidth={1.8} />{t("Download")}</ButtonAnchor>
             </div>
           </div>
           <div className="border-t border-dashed border-selected pt-2.5">
             <Mono className="text-[11.5px] text-ink-3">
               From {run.product.title} v{run.productVersion} · run {run.runId} ·{" "}
-              {formatDate(run.startedAt)} · kept for {artifact.keepDays} days
+              {fmtDate(t, run.startedAt)} · kept for {artifact.keepDays} days
             </Mono>
           </div>
         </Card>

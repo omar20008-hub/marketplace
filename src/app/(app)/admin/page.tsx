@@ -16,7 +16,7 @@ import {
   Td,
   Th,
 } from "@/components/ds";
-import { formatDate, waitingFor } from "@/lib/readiness";
+
 import { toggleRole } from "@/server/admin-actions";
 import { CreateUserForm } from "./create-user-form";
 import { DecisionPanel } from "./decision-panel";
@@ -25,23 +25,30 @@ import { ProductsAdmin } from "./products-admin";
 import { HealthAdmin } from "./health-admin";
 import { RESULT_SECTIONS, ResultsView, type ResultsSection } from "./results-view";
 
-export const metadata = { title: "Admin · Builder" };
+import { getT } from "@/i18n/server";
+import { fmtDate, waiting } from "@/i18n/format";
+import { msg } from "@/i18n/core";
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: t("Admin · Builder") };
+}
 
 /** Only "submissions" and "users" go anywhere; the rest are the design's
  * placeholders for screens nothing here builds yet, same as before this tab
  * existed — inert, not broken. */
 const TABS = [
-  { key: "submissions", label: "Submissions" },
-  { key: "products", label: "Products" },
-  { key: "health", label: "Health" },
-  { key: "plans", label: "Plans" },
-  { key: "audit", label: "Audit" },
-  { key: "results", label: "Results" },
-  { key: "users", label: "Users" },
-  { key: "keys", label: "Platform keys" },
+  { key: "submissions", label: msg("Submissions") },
+  { key: "products", label: msg("Products") },
+  { key: "health", label: msg("Health") },
+  { key: "plans", label: msg("Plans") },
+  { key: "audit", label: msg("Audit") },
+  { key: "results", label: msg("Results") },
+  { key: "users", label: msg("Users") },
+  { key: "keys", label: msg("Platform keys") },
 ] as const;
 
-function AdminTabs({ active, openCount }: { active: string; openCount?: number }) {
+async function AdminTabs({ active, openCount }: { active: string; openCount?: number }) {
+  const t = await getT();
   return (
     <nav className="mt-4 flex gap-1 overflow-x-auto text-sm">
       {TABS.map((tab) => {
@@ -52,7 +59,7 @@ function AdminTabs({ active, openCount }: { active: string; openCount?: number }
           : "rounded-full px-3.5 py-[7px] whitespace-nowrap text-ink-3";
         const content = (
           <>
-            {tab.label}
+                        {t(tab.label)}
             {tab.key === "submissions" && openCount !== undefined ? (
               <span className="text-xs text-ink-3">{openCount}</span>
             ) : null}
@@ -97,6 +104,7 @@ export default async function AdminPage({
     status?: string;
   }>;
 }) {
+  const t = await getT();
   const {
     filter = "review",
     submission: submissionId,
@@ -120,7 +128,7 @@ export default async function AdminPage({
       | undefined;
     return (
       <div className="px-5 py-5 lg:px-7">
-        <PageTitle title="Admin" />
+        <PageTitle title={t("Admin")} />
         <AdminTabs active="results" />
         <ResultsView user={admin} section={resultsSection} run={run} status={status} />
       </div>
@@ -130,7 +138,7 @@ export default async function AdminPage({
   if (view === "health") {
     return (
       <div className="px-5 py-5 lg:px-7">
-        <PageTitle title="Admin" />
+        <PageTitle title={t("Admin")} />
         <AdminTabs active="health" />
         <HealthAdmin />
       </div>
@@ -140,7 +148,7 @@ export default async function AdminPage({
   if (view === "products") {
     return (
       <div className="px-5 py-5 lg:px-7">
-        <PageTitle title="Admin" />
+        <PageTitle title={t("Admin")} />
         <AdminTabs active="products" />
         <ProductsAdmin
           saved={saved}
@@ -157,7 +165,7 @@ export default async function AdminPage({
   if (view === "keys") {
     return (
       <div className="px-5 py-5 lg:px-7">
-        <PageTitle title="Admin" />
+        <PageTitle title={t("Admin")} />
         <AdminTabs active="keys" />
         <PlatformKeys saved={saved} error={error} errorType={type} />
       </div>
@@ -184,11 +192,11 @@ export default async function AdminPage({
 
     return (
       <div className="px-5 py-5 lg:px-7">
-        <PageTitle title="Admin" />
+        <PageTitle title={t("Admin")} />
         <AdminTabs active="users" />
 
         <div className="mt-5">
-          <SectionLabel>New account</SectionLabel>
+          <SectionLabel>{t("New account")}</SectionLabel>
           <div className="mt-2.5">
             <CreateUserForm plans={plans} />
           </div>
@@ -238,14 +246,14 @@ export default async function AdminPage({
     products.find((row) => row.status === status)?._count._all ?? 0;
 
   const FILTERS: { key: Filter; label: string; count: number }[] = [
-    { key: "review", label: "Needs human review", count: needsHuman.length },
+    { key: "review", label: t("Needs human review"), count: needsHuman.length },
     { key: "passed", label: "Auto-passed", count: autoPassed.length },
     { key: "failed", label: "Auto-failed", count: autoFailed.length },
   ];
 
   return (
     <div className="px-5 py-5 lg:px-7">
-      <PageTitle title="Admin" />
+      <PageTitle title={t("Admin")} />
 
       <AdminTabs active="submissions" openCount={open.length} />
 
@@ -271,11 +279,11 @@ export default async function AdminPage({
             <Table>
               <thead>
                 <tr>
-                  <Th>Submission</Th>
-                  <Th>Creator</Th>
-                  <Th>Automated checks</Th>
-                  <Th>Flags</Th>
-                  <Th>Waiting</Th>
+                  <Th>{t("Submission")}</Th>
+                  <Th>{t("Creator")}</Th>
+                  <Th>{t("Automated checks")}</Th>
+                  <Th>{t("Flags")}</Th>
+                  <Th>{t("Waiting")}</Th>
                 </tr>
               </thead>
               <tbody>
@@ -293,29 +301,24 @@ export default async function AdminPage({
                         >
                           {item.product.title} v{item.version}
                         </Link>
-                        <div className="mt-0.5 text-xs text-ink-3">
-                          Agent
-                        </div>
+                        <div className="mt-0.5 text-xs text-ink-3">{t("Agent")}</div>
                       </Td>
                       <Td className="whitespace-nowrap text-ink-2">
                         {item.creator.creatorName ?? item.creator.name}
                         {!item.creator.creatorVerified ? (
-                          <span className="text-ink-3"> · unverified</span>
+                          <span className="text-ink-3">{t("· unverified")}</span>
                         ) : null}
                       </Td>
                       <Td className="whitespace-nowrap">
                         {item.state === "VALIDATION_FAILED" ? (
                           <span className="text-danger-ink">
-                            {item.issues.filter((i) => i.severity === "BLOCKER").length}{" "}
-                            blocker
+                            {t.n("{n} blocker|{n} blockers", item.issues.filter((i) => i.severity === "BLOCKER").length)}
                           </span>
                         ) : clean ? (
                           <span className="inline-flex items-center gap-1.5 text-ready-ink">
-                            <Check size={14} strokeWidth={2.2} />
-                            All passed
-                          </span>
+                            <Check size={14} strokeWidth={2.2} />{t("All passed")}</span>
                         ) : (
-                          <span className="text-warn-ink">Needs a look</span>
+                          <span className="text-warn-ink">{t("Needs a look")}</span>
                         )}
                       </Td>
                       <Td className="text-ink-2">
@@ -324,7 +327,7 @@ export default async function AdminPage({
                           : "—"}
                       </Td>
                       <Td>
-                        <Mono>{waitingFor(item.submittedAt)}</Mono>
+                        <Mono>{waiting(t, item.submittedAt)}</Mono>
                       </Td>
                     </tr>
                   );
@@ -333,29 +336,27 @@ export default async function AdminPage({
             </Table>
 
             {bucket.length === 0 ? (
-              <p className="py-12 text-center text-sm text-ink-3">
-                Nothing in this bucket.
-              </p>
+              <p className="py-12 text-center text-sm text-ink-3">{t("Nothing in this bucket.")}</p>
             ) : null}
           </div>
 
           <div className="mt-8">
-            <SectionLabel>Published health · last 24h</SectionLabel>
+            <SectionLabel>{t("Published health · last 24h")}</SectionLabel>
             <div className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
-              <Stat label="Active" value={countFor("PUBLISHED")} />
-              <Stat label="Restricted" value={countFor("RESTRICTED")} tone="partial" />
+              <Stat label={t("Active")} value={countFor("PUBLISHED")} />
+              <Stat label={t("Restricted")} value={countFor("RESTRICTED")} tone="partial" />
               <Stat
-                label="Suspended"
+                label={t("Suspended")}
                 value={countFor("SECURITY_HOLD") + countFor("SUSPENDED")}
                 tone="blocked"
               />
-              <Stat label="Auto-disabled installs" value={installations} tone="partial" />
+              <Stat label={t("Auto-disabled installs")} value={installations} tone="partial" />
             </div>
           </div>
 
           {audit.length > 0 ? (
             <div className="mt-8">
-              <SectionLabel>Recent decisions</SectionLabel>
+              <SectionLabel>{t("Recent decisions")}</SectionLabel>
               <div className="mt-2.5 flex flex-col">
                 {audit.map((entry) => (
                   <div
@@ -379,26 +380,23 @@ export default async function AdminPage({
           <aside className="flex flex-col gap-4">
             <Card className="flex flex-col gap-4 p-4">
               <div>
-                <SectionLabel>Decision</SectionLabel>
+                <SectionLabel>{t("Decision")}</SectionLabel>
                 <div className="mt-1.5 text-[15px] font-semibold">
                   {selected.product.title} v{selected.version}
                 </div>
                 <p className="mt-0.5 text-xs text-ink-3">
-                  {selected.creator.creatorName ?? selected.creator.name} ·{" "}
-                  {selected.creator._count.products} product
-                  {selected.creator._count.products === 1 ? "" : "s"} · 0 incidents
+                  {t("{creator} · {products} · 0 incidents", {
+                    creator: selected.creator.creatorName ?? selected.creator.name,
+                    products: t.n("{n} product|{n} products", selected.creator._count.products),
+                  })}
                 </p>
               </div>
 
               <div>
-                <SectionLabel className="text-ink-3">
-                  What the automation found
-                </SectionLabel>
+                <SectionLabel className="text-ink-3">{t("What the automation found")}</SectionLabel>
                 <ul className="mt-2 flex flex-col gap-2 text-[13px]">
                   {selected.issues.length === 0 ? (
-                    <li className="text-ink-2">
-                      Every automated check passed. Nothing was flagged.
-                    </li>
+                    <li className="text-ink-2">{t("Every automated check passed. Nothing was flagged.")}</li>
                   ) : (
                     selected.issues.map((issue) => (
                       <li key={issue.id} className="flex flex-col gap-1">
@@ -417,8 +415,7 @@ export default async function AdminPage({
                           </Badge>
                         </span>
                         {issue.answer ? (
-                          <span className="rounded-row bg-fill p-2 text-ink-2">
-                            Creator: {issue.answer}
+                          <span className="rounded-row bg-fill p-2 text-ink-2">{t("Creator: {issue_answer}", { issue_answer: issue.answer })}
                           </span>
                         ) : null}
                       </li>
@@ -437,9 +434,7 @@ export default async function AdminPage({
                   target="_blank"
                   rel="noreferrer"
                   className="text-[13px]"
-                >
-                  Full payload and diff in n8n →
-                </a>
+                >{t("Full payload and diff in n8n →")}</a>
               ) : null}
 
               <DecisionPanel
@@ -449,10 +444,7 @@ export default async function AdminPage({
                 )}
               />
 
-              <FootNote>
-                Every decision is written to the audit log with your name and
-                reason. Approval publishes this version only.
-              </FootNote>
+              <FootNote>{t("Every decision is written to the audit log with your name and reason. Approval publishes this version only.")}</FootNote>
             </Card>
           </aside>
         ) : null}
@@ -505,13 +497,14 @@ type ManagedUser = {
  * roles and flips the one requested, rather than trusting a hidden field for
  * what it already was.
  */
-function UsersTable({
+async function UsersTable({
   users,
   currentUserId,
 }: {
   users: ManagedUser[];
   currentUserId: string;
 }) {
+  const t = await getT();
   const adminCount = users.filter((u) => u.roles.includes("ADMIN")).length;
 
   return (
@@ -519,9 +512,9 @@ function UsersTable({
       <Table>
         <thead>
           <tr>
-            <Th>User</Th>
-            <Th>Roles</Th>
-            <Th>Joined</Th>
+            <Th>{t("User")}</Th>
+            <Th>{t("Roles")}</Th>
+            <Th>{t("Joined")}</Th>
             <Th />
           </tr>
         </thead>
@@ -547,7 +540,7 @@ function UsersTable({
                       <div className="text-sm font-medium">
                         {user.name}
                         {isSelf ? (
-                          <span className="text-ink-3"> · you</span>
+                          <span className="text-ink-3">{t("· you")}</span>
                         ) : null}
                       </div>
                       <div className="text-xs text-ink-3">{user.email}</div>
@@ -556,13 +549,13 @@ function UsersTable({
                 </Td>
                 <Td>
                   <div className="flex flex-wrap gap-1.5">
-                    <Badge tone="neutral">User</Badge>
-                    {isCreator ? <Badge tone="platform">Creator</Badge> : null}
-                    {isAdmin ? <Badge tone="ready">Admin</Badge> : null}
+                    <Badge tone="neutral">{t("User")}</Badge>
+                    {isCreator ? <Badge tone="platform">{t("Creator")}</Badge> : null}
+                    {isAdmin ? <Badge tone="ready">{t("Admin")}</Badge> : null}
                   </div>
                 </Td>
                 <Td className="whitespace-nowrap text-ink-2">
-                  <Mono>{formatDate(user.createdAt)}</Mono>
+                  <Mono>{fmtDate(t, user.createdAt)}</Mono>
                 </Td>
                 <Td>
                   <div className="flex flex-wrap justify-end gap-1.5">
@@ -570,7 +563,7 @@ function UsersTable({
                       <input type="hidden" name="userId" value={user.id} />
                       <input type="hidden" name="role" value="CREATOR" />
                       <Button type="submit" tone={isCreator ? "danger" : "secondary"} size="sm">
-                        {isCreator ? "Revoke creator" : "Grant creator"}
+                        {isCreator ? t("Revoke creator") : t("Grant creator")}
                       </Button>
                     </form>
                     <form action={toggleRole}>
@@ -583,13 +576,13 @@ function UsersTable({
                         disabled={adminDisabled}
                         title={
                           isAdmin && isSelf
-                            ? "You cannot remove your own admin access here."
+                            ? t("You cannot remove your own admin access here.")
                             : isAdmin && isLastAdmin
-                              ? "At least one admin must remain."
+                              ? t("At least one admin must remain.")
                               : undefined
                         }
                       >
-                        {isAdmin ? "Revoke admin" : "Grant admin"}
+                        {isAdmin ? t("Revoke admin") : t("Grant admin")}
                       </Button>
                     </form>
                   </div>
@@ -601,14 +594,11 @@ function UsersTable({
       </Table>
 
       {users.length === 0 ? (
-        <p className="py-12 text-center text-sm text-ink-3">No accounts yet.</p>
+        <p className="py-12 text-center text-sm text-ink-3">{t("No accounts yet.")}</p>
       ) : null}
 
       <div className="mt-4">
-        <FootNote>
-          Granting Creator or Admin, and revoking either, is written to the
-          audit log under the Submissions tab.
-        </FootNote>
+        <FootNote>{t("Granting Creator or Admin, and revoking either, is written to the audit log under the Submissions tab.")}</FootNote>
       </div>
     </div>
   );

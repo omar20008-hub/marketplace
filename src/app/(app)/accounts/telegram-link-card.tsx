@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { Badge, Button, Card, FootNote, SectionLabel } from "@/components/ds";
 import { removeTelegramLink, startTelegramLink } from "@/server/channel-link-actions";
 
+import { useT } from "@/i18n/client";
 /**
  * Telegram is linked by proof, not by typing an id: the platform shows a code,
  * the person sends "/link <code>" to the bot from their own Telegram, and the
@@ -16,6 +17,7 @@ export function TelegramLinkCard({
   linkedAt: string | null;
   botUsername: string | null;
 }) {
+  const t = useT();
   const [code, setCode] = useState<string | null>(null);
   const [expiresAt, setExpiresAt] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -50,64 +52,59 @@ export function TelegramLinkCard({
           TG
         </span>
         <div className="min-w-0 flex-1">
-          <div className="text-sm font-medium">Telegram</div>
+          <div className="text-sm font-medium">{t("Telegram")}</div>
           <div className="mt-0.5 text-xs text-ink-3">
             {linkedAt
-              ? `Linked ${new Date(linkedAt).toLocaleDateString()}. Messages from that chat reach your assistant.`
-              : "Not linked. Chat with your assistant from Telegram."}
+              ? t("Linked {date}. Messages from that chat reach your assistant.", { date: new Date(linkedAt).toLocaleDateString() })
+              : t("Not linked. Chat with your assistant from Telegram.")}
           </div>
         </div>
-        {linkedAt ? <Badge tone="ready">Linked</Badge> : <Badge tone="partial">Not linked</Badge>}
+        {linkedAt ? <Badge tone="ready">{t("Linked")}</Badge> : <Badge tone="partial">{t("Not linked")}</Badge>}
       </div>
 
       {linkedAt ? (
         <div>
-          <Button tone="secondary" size="sm" onClick={unlink} disabled={pending}>
-            Unlink Telegram
-          </Button>
+          <Button tone="secondary" size="sm" onClick={unlink} disabled={pending}>{t("Unlink Telegram")}</Button>
         </div>
       ) : code ? (
         <div className="flex flex-col gap-2">
-          <SectionLabel>Your code</SectionLabel>
+          <SectionLabel>{t("Your code")}</SectionLabel>
           <div className="font-mono text-lg tracking-[0.2em] text-ink">{code}</div>
           <p className="text-[13px] text-ink-2">
-            Open{" "}
-            {botUsername ? (
-              <a
-                className="text-link-ink underline"
-                href={`https://t.me/${botUsername}`}
-                target="_blank"
-                rel="noreferrer"
-              >
-                @{botUsername}
-              </a>
-            ) : (
-              "the bot"
-            )}{" "}
-            in Telegram and send: <span className="font-mono">/link {code}</span>
+            {t.rich("Open {bot} in Telegram and send: {message}", {
+              bot: botUsername ? (
+                <a
+                  className="text-link-ink underline"
+                  href={`https://t.me/${botUsername}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  @{botUsername}
+                </a>
+              ) : (
+                t("the bot")
+              ),
+              message: <span className="font-mono">{t("/link {code}", { code })}</span>,
+            })}
           </p>
           {expiresAt ? (
             <FootNote>
-              Valid until {new Date(expiresAt).toLocaleTimeString()}. It works once.
+              {t("Valid until {time}. It works once.", { time: new Date(expiresAt).toLocaleTimeString() })}
             </FootNote>
           ) : null}
           <div>
-            <Button tone="secondary" size="sm" onClick={generate} disabled={pending}>
-              New code
-            </Button>
+            <Button tone="secondary" size="sm" onClick={generate} disabled={pending}>{t("New code")}</Button>
           </div>
         </div>
       ) : (
         <div>
-          <Button size="sm" onClick={generate} disabled={pending}>
-            Get a link code
-          </Button>
+          <Button size="sm" onClick={generate} disabled={pending}>{t("Get a link code")}</Button>
         </div>
       )}
 
       {error ? (
         <p role="alert" className="text-[13px] text-danger-ink">
-          {error}
+          {t(error)}
         </p>
       ) : null}
     </Card>

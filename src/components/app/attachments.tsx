@@ -3,6 +3,8 @@
 import { useRef, useState } from "react";
 import { FileText, Loader2, Paperclip, X } from "lucide-react";
 
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/core";
 /** A saved file (its id), and for a JPEG or PNG also the public link a post can use. */
 export type Uploaded = { id: string; name: string; url?: string; unreadable?: string };
 
@@ -24,6 +26,7 @@ const MAX = 4;
  * which the server re-checks against the signed-in user before using any of them.
  */
 export function useAttachments() {
+  const t = useT();
   const [items, setItems] = useState<Uploaded[]>([]);
   const [busy, setBusy] = useState(0);
   const [error, setError] = useState("");
@@ -31,7 +34,7 @@ export function useAttachments() {
   async function add(files: FileList | null) {
     setError("");
     const chosen = [...(files ?? [])].slice(0, Math.max(0, MAX - items.length));
-    if (files && files.length > chosen.length) setError(`You can attach up to ${MAX} files.`);
+    if (files && files.length > chosen.length) setError(t("You can attach up to {n} files.", { n: MAX }));
     for (const file of chosen) {
       if (file.size > MAX_BYTES) {
         setError(`${file.name} is larger than 10 MB.`);
@@ -49,18 +52,18 @@ export function useAttachments() {
           error?: string | null;
           readable?: boolean;
         };
-        if (!reply.ok || !json.id) throw new Error(json.error ?? "The upload failed.");
+        if (!reply.ok || !json.id) throw new Error(json.error ?? msg("The upload failed."));
         setItems((current) => [
           ...current,
           {
             id: json.id!,
             name: json.name ?? file.name,
             url: json.url,
-            unreadable: json.readable === false ? (json.error ?? "Its text could not be read.") : undefined,
+            unreadable: json.readable === false ? (json.error ?? msg("Its text could not be read.")) : undefined,
           },
         ]);
       } catch (cause) {
-        setError(cause instanceof Error ? cause.message : "The upload failed.");
+        setError(cause instanceof Error ? cause.message : msg("The upload failed."));
       } finally {
         setBusy((n) => n - 1);
       }
@@ -80,6 +83,7 @@ export function useAttachments() {
 export type Attachments = ReturnType<typeof useAttachments>;
 
 export function AttachButton({ attachments }: { attachments: Attachments }) {
+  const t = useT();
   const input = useRef<HTMLInputElement>(null);
   return (
     <>
@@ -96,8 +100,8 @@ export function AttachButton({ attachments }: { attachments: Attachments }) {
       />
       <button
         type="button"
-        aria-label="Attach a file"
-        title="Attach a file: PDF, Word, Excel, PowerPoint, text, Markdown, JSON, CSV or an image"
+        aria-label={t("Attach a file")}
+        title={t("Attach a file: PDF, Word, Excel, PowerPoint, text, Markdown, JSON, CSV or an image")}
         disabled={attachments.items.length >= MAX}
         onClick={() => input.current?.click()}
         className="flex size-[34px] flex-none items-center justify-center rounded-full border border-line text-ink-2 hover:bg-fill disabled:opacity-50"
@@ -114,6 +118,7 @@ export function AttachButton({ attachments }: { attachments: Attachments }) {
 
 /** The chips under the text, the links the form submits, and any upload error. */
 export function AttachmentList({ attachments }: { attachments: Attachments }) {
+  const t = useT();
   return (
     <>
       {attachments.items.map((item) => (
@@ -127,7 +132,7 @@ export function AttachmentList({ attachments }: { attachments: Attachments }) {
           {attachments.items.map((item) => (
             <span
               key={item.id}
-              title={item.unreadable ? `Saved, but ${item.unreadable}` : undefined}
+              title={item.unreadable ? t("Saved, but {reason}", { reason: t(item.unreadable) }) : undefined}
               className="flex max-w-[220px] items-center gap-2 rounded-full bg-fill py-1 pe-1.5 ps-1 text-xs text-ink-2"
             >
               {item.url ? (
@@ -141,7 +146,7 @@ export function AttachmentList({ attachments }: { attachments: Attachments }) {
               <span className="truncate">{item.name}</span>
               <button
                 type="button"
-                aria-label={`Remove ${item.name}`}
+                aria-label={t("Remove {name}", { name: item.name })}
                 onClick={() => attachments.remove(item.id)}
                 className="flex size-4 items-center justify-center rounded-full hover:bg-selected"
               >
@@ -151,7 +156,7 @@ export function AttachmentList({ attachments }: { attachments: Attachments }) {
           ))}
           {attachments.error ? (
             <span role="alert" className="text-xs text-danger-ink">
-              {attachments.error}
+                            {t(attachments.error)}
             </span>
           ) : null}
         </div>

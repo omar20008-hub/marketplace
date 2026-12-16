@@ -3,6 +3,7 @@
 import type { TextareaHTMLAttributes } from "react";
 import { useFormStatus } from "react-dom";
 
+import { useT } from "@/i18n/client";
 /**
  * Pending feedback for a form whose action is async. These read useFormStatus,
  * which flips the moment the form submits. State set inside the action itself
@@ -11,11 +12,10 @@ import { useFormStatus } from "react-dom";
  */
 
 export function PendingNote({ className }: { className?: string }) {
+  const t = useT();
   const { pending } = useFormStatus();
   return pending ? (
-    <span role="status" className={className}>
-      Thinking…
-    </span>
+    <span role="status" className={className}>{t("Thinking…")}</span>
   ) : null;
 }
 

@@ -12,6 +12,8 @@
  * logic never depend on a language.
  */
 
+import { createElement, Fragment, type ReactNode } from "react";
+
 export const LOCALES = ["ar", "en"] as const;
 export type Locale = (typeof LOCALES)[number];
 
@@ -27,23 +29,30 @@ export function directionOf(locale: Locale): "rtl" | "ltr" {
   return locale === "ar" ? "rtl" : "ltr";
 }
 
-export type Vars = Record<string, string | number>;
+export type Vars = Record<string, string | number | null | undefined>;
 /** A string only, so the whole dictionary can be handed to client components. */
 export type Dictionary = Record<string, string>;
 export type Translate = {
   (key: string, vars?: Vars): string;
+  /** The language the strings come out in, for formatting dates and the like. */
+  locale: Locale;
   /**
    * A count with plural forms. The key holds the two English forms, `"{n} agent|{n} agents"`;
    * the Arabic entry holds six, in the order zero|one|two|few|many|other
    * (0, 1, 2, 3-10, 11-99, 100+). `{n}` is filled in.
    */
   n: (key: string, count: number, vars?: Vars) => string;
+  /**
+   * A sentence with parts that are not text, such as a link: `t.rich("Open {link} now",
+   * { link: <Link>…</Link> })`. The translation decides where each part goes.
+   */
+  rich: (key: string, parts: Record<string, ReactNode | string | number | undefined>) => ReactNode;
 };
 
 function fill(text: string, vars?: Vars): string {
   if (!vars) return text;
   return text.replace(/\{(\w+)\}/g, (match, name: string) =>
-    name in vars ? String(vars[name]) : match,
+    name in vars ? String(vars[name] ?? "") : match,
   );
 }
 
@@ -54,9 +63,56 @@ function arabicForm(forms: string[], n: number): string {
   return forms[index] ?? forms[forms.length - 1] ?? "";
 }
 
+/**
+ * Messages built on the server with numbers in them ("Try again in 3 minutes") cannot be looked
+ * up by their exact text. A dictionary key that holds {placeholders} also works as a pattern:
+ * "Try again in {n} minute{s}." matches that sentence and hands the parts to the Arabic text.
+ */
+type Pattern = { regex: RegExp; names: string[]; value: string };
+
+const patternCache = new WeakMap<Dictionary, Pattern[]>();
+
+function patternsOf(dictionary: Dictionary): Pattern[] {
+  let list = patternCache.get(dictionary);
+  if (list) return list;
+  list = [];
+  for (const [key, value] of Object.entries(dictionary)) {
+    if (key.includes("|") || !/\{\w+\}/.test(key)) continue;
+    const literal = key.replace(/\{\w+\}/g, "");
+    if (literal.trim().length < 8) continue;
+    const names: string[] = [];
+    const source = key
+      .split(/(\{\w+\})/)
+      .map((piece) => {
+        const name = /^\{(\w+)\}$/.exec(piece)?.[1];
+        if (!name) return piece.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        names.push(name);
+        return "(.*?)";
+      })
+      .join("");
+    list.push({ regex: new RegExp(`^${source}$`, "s"), names, value });
+  }
+  patternCache.set(dictionary, list);
+  return list;
+}
+
 export function makeTranslate(locale: Locale, dictionary: Dictionary): Translate {
-  const t = ((key: string, vars?: Vars) =>
-    fill((locale === "ar" ? dictionary[key] : undefined) ?? key, vars)) as Translate;
+  const t = ((key: string, vars?: Vars) => {
+    if (locale !== "ar") return fill(key, vars);
+    const exact = dictionary[key];
+    if (exact !== undefined) return fill(exact, vars);
+    if (!vars) {
+      for (const pattern of patternsOf(dictionary)) {
+        const match = pattern.regex.exec(key);
+        if (!match) continue;
+        const found: Vars = {};
+        pattern.names.forEach((name, i) => (found[name] = dictionary[match[i + 1]] ?? match[i + 1]));
+        return fill(pattern.value, found);
+      }
+    }
+    return fill(key, vars);
+  }) as Translate;
+  t.locale = locale;
   t.n = (key, count, vars) => {
     const all = { ...vars, n: count };
     const entry = locale === "ar" ? dictionary[key] : undefined;
@@ -64,5 +120,24 @@ export function makeTranslate(locale: Locale, dictionary: Dictionary): Translate
     const [one, other = one] = key.split("|");
     return fill(count === 1 ? one : other, all);
   };
+  t.rich = (key, parts) => {
+    const text = (locale === "ar" ? dictionary[key] : undefined) ?? key;
+    const pieces = text.split(/(\{\w+\})/);
+    return createElement(
+      Fragment,
+      null,
+      ...pieces.map((piece, index) => {
+        const name = /^\{(\w+)\}$/.exec(piece)?.[1];
+        const part = name && name in parts ? parts[name] : piece;
+        return createElement(Fragment, { key: index }, part);
+      }),
+    );
+  };
   return t;
 }
+
+/**
+ * Marks a string that is translated later, where it is shown. Module-level labels use
+ * it so the coverage test sees them: `{ label: msg("Running") }`, then `t(item.label)`.
+ */
+export const msg = <T extends string>(text: T): T => text;

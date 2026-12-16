@@ -15,17 +15,20 @@ import {
 } from "@/components/ds";
 import { uploadProduct, type UploadState } from "@/server/creator-actions";
 
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/core";
 const CATEGORIES = [
-  "Marketing",
-  "Sales",
-  "Finance",
-  "Operations",
+  msg("Marketing"),
+  msg("Sales"),
+  msg("Finance"),
+  msg("Operations"),
   "HR",
-  "Content",
-  "Legal",
+  msg("Content"),
+  msg("Legal"),
 ];
 
 export function UploadForm() {
+  const t = useT();
   const [state, formAction, pending] = useActionState<UploadState, FormData>(
     uploadProduct,
     {},
@@ -34,66 +37,64 @@ export function UploadForm() {
   return (
     <div className="mx-auto max-w-[680px] px-5 py-5 lg:px-7">
       <nav className="text-[13px] text-ink-3">
-        <Link href="/creator" className="text-ink-2 hover:text-ink">
-          Creator studio
-        </Link>
-        <span> / Upload</span>
+        <Link href="/creator" className="text-ink-2 hover:text-ink">{t("Creator studio")}</Link>
+        <span>{t("/ Upload")}</span>
       </nav>
 
       <div className="mt-4">
-        <PageTitle title="Upload a product" />
+        <PageTitle title={t("Upload a product")} />
       </div>
 
       <form action={formAction} className="mt-6 flex flex-col gap-5">
-        <Field label="Title" required>
-          <Input name="title" required placeholder="Instagram Publisher" />
+        <Field label={t("Title")} required>
+          <Input name="title" required placeholder={t("Instagram Publisher")} />
         </Field>
 
         <Field
-          label="One line for the card"
-          hint="Shown on the marketplace card and nowhere else."
+          label={t("One line for the card")}
+          hint={t("Shown on the marketplace card and nowhere else.")}
         >
           <Input
             name="summary"
-            placeholder="Writes captions from a product page and schedules the posts."
+            placeholder={t("Writes captions from a product page and schedules the posts.")}
           />
         </Field>
 
         <Field
-          label="Description"
+          label={t("Description")}
           required
-          hint="This is also the description the conversation uses to decide when to reach for your product, so write it for a reader who has never seen it."
+          hint={t("This is also the description the conversation uses to decide when to reach for your product, so write it for a reader who has never seen it.")}
         >
           <Textarea
             name="description"
             rows={4}
             required
-            placeholder="Reads a product page, writes captions in your brand voice, schedules the posts."
+            placeholder={t("Reads a product page, writes captions in your brand voice, schedules the posts.")}
           />
         </Field>
 
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-          <Field label="Category">
+          <Field label={t("Category")}>
             <Select name="category" defaultValue="Operations">
               {CATEGORIES.map((category) => (
                 <option key={category} value={category}>
-                  {category}
+                                    {t(category)}
                 </option>
               ))}
             </Select>
           </Field>
           <Field
-            label="Action type"
-            hint="Write products ask the user to confirm first."
+            label={t("Action type")}
+            hint={t("Write products ask the user to confirm first.")}
           >
             <Select name="actionType" defaultValue="read">
-              <option value="read">Read</option>
-              <option value="write">Write</option>
+              <option value="read">{t("Read")}</option>
+              <option value="write">{t("Write")}</option>
             </Select>
           </Field>
         </div>
 
-        <Field label="Agent file" required>
+        <Field label={t("Agent file")} required>
           <input
             type="file"
             name="file"
@@ -104,48 +105,29 @@ export function UploadForm() {
         </Field>
 
         <Card className="p-4">
-          <p className="text-[13px] font-medium">What the check requires</p>
+          <p className="text-[13px] font-medium">{t("What the check requires")}</p>
           <ul className="mt-2 flex list-disc flex-col gap-1.5 ps-4 text-[13px] text-ink-2">
-            <li>
-              A fully exported n8n agent file whose first node is the callable
-              trigger (n8n&apos;s{" "}
-              <span className="font-mono text-xs">
-                When Executed by Another ...
-              </span>{" "}
-              node), with its input fields declared explicitly. Anything else is
-              refused.
-            </li>
-            <li>
-              No shell or filesystem components. Every node is checked against the
-              allow-list.
-            </li>
-            <li>
-              Any credential left in the file is stripped and turned into a
-              connection slot. Your original file is not kept.
-            </li>
+            <li>{t.rich("A fully exported n8n agent file whose first node is the callable trigger (n8n's {span} node), with its input fields declared explicitly. Anything else is refused.", { span: <span className="font-mono text-xs">{t("When Executed by Another ...")}</span> })}</li>
+            <li>{t("No shell or filesystem components. Every node is checked against the allow-list.")}</li>
+            <li>{t("Any credential left in the file is stripped and turned into a connection slot. Your original file is not kept.")}</li>
           </ul>
         </Card>
 
         {state.error ? (
           <Card tone="danger" className="p-3.5">
-            <p className="text-[13px] font-medium">This file was refused</p>
-            <p className="mt-1 text-[13px] text-ink-2">{state.error}</p>
+            <p className="text-[13px] font-medium">{t("This file was refused")}</p>
+            <p className="mt-1 text-[13px] text-ink-2">{t(state.error)}</p>
           </Card>
         ) : null}
 
         <div className="flex items-center gap-3">
           <Button type="submit" disabled={pending}>
-            {pending ? "Checking…" : "Upload and check"}
+            {pending ? t("Checking…") : t("Upload and check")}
           </Button>
-          <ButtonLink href="/creator" tone="secondary">
-            Cancel
-          </ButtonLink>
+          <ButtonLink href="/creator" tone="secondary">{t("Cancel")}</ButtonLink>
         </div>
 
-        <FootNote>
-          Publishing happens after a reviewer approves the version. Your currently
-          published version is unaffected while a new one is checked.
-        </FootNote>
+        <FootNote>{t("Publishing happens after a reviewer approves the version. Your currently published version is unaffected while a new one is checked.")}</FootNote>
       </form>
     </div>
   );

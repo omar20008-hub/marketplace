@@ -14,28 +14,26 @@ import {
   Td,
   Th,
 } from "@/components/ds";
-import {
-  formatBytes,
-  formatDate,
-  formatDuration,
-  formatDay,
-} from "@/lib/readiness";
+
 import { fields as inputFields } from "@/server/run-engine";
 import { SchedulesPanel } from "@/components/app/schedules-panel";
 import type { RunResult } from "@/generated/prisma";
 
+import { getT } from "@/i18n/server";
+import { fmtBytes, fmtDate, fmtDay, fmtDuration } from "@/i18n/format";
+import { msg } from "@/i18n/core";
 export const RESULT_SECTIONS = ["runs", "artifacts", "schedules"] as const;
 export type ResultsSection = (typeof RESULT_SECTIONS)[number];
 
 const RESULT_LABEL: Record<RunResult, { label: string; tone: "ready" | "partial" | "blocked" | "neutral" }> = {
-  RUNNING: { label: "Running", tone: "neutral" },
-  SUCCESS: { label: "Succeeded", tone: "ready" },
-  PARTIAL: { label: "Partial success", tone: "partial" },
-  ERROR: { label: "Failed", tone: "blocked" },
-  DENIED: { label: "Denied", tone: "blocked" },
-  INCOMPLETE: { label: "Needs input", tone: "partial" },
-  BLOCKED: { label: "Blocked", tone: "blocked" },
-  STOPPED: { label: "Stopped", tone: "partial" },
+  RUNNING: { label: msg("Running"), tone: "neutral" },
+  SUCCESS: { label: msg("Succeeded"), tone: "ready" },
+  PARTIAL: { label: msg("Partial success"), tone: "partial" },
+  ERROR: { label: msg("Failed"), tone: "blocked" },
+  DENIED: { label: msg("Denied"), tone: "blocked" },
+  INCOMPLETE: { label: msg("Needs input"), tone: "partial" },
+  BLOCKED: { label: msg("Blocked"), tone: "blocked" },
+  STOPPED: { label: msg("Stopped"), tone: "partial" },
 };
 
 /** The "Results" tab of Admin: the signed-in admin's own runs, files and schedules. */
@@ -50,6 +48,7 @@ export async function ResultsView({
   run?: string;
   status?: string;
 }) {
+  const t = await getT();
   const view = section;
 
   const [runs, schedules, schedulable, storage] = await Promise.all([
@@ -112,12 +111,12 @@ export async function ResultsView({
               <Table>
                 <thead>
                   <tr>
-                    <Th>Product</Th>
-                    <Th>Started</Th>
-                    <Th>Duration</Th>
-                    <Th>Status</Th>
-                    <Th>Results</Th>
-                    <Th>Cost</Th>
+                    <Th>{t("Product")}</Th>
+                    <Th>{t("Started")}</Th>
+                    <Th>{t("Duration")}</Th>
+                    <Th>{t("Status")}</Th>
+                    <Th>{t("Results")}</Th>
+                    <Th>{t("Cost")}</Th>
                   </tr>
                 </thead>
                 <tbody>
@@ -140,16 +139,16 @@ export async function ResultsView({
                           <Mono className="ms-1.5">v{item.productVersion}</Mono>
                         </Td>
                         <Td className="whitespace-nowrap text-ink-2">
-                          {formatDate(item.startedAt)}
+                          {fmtDate(t, item.startedAt)}
                         </Td>
                         <Td className="whitespace-nowrap text-ink-2">
-                          {formatDuration(item.durationMs)}
+                          {fmtDuration(t, item.durationMs)}
                         </Td>
                         <Td>
                           <Badge tone={meta.tone}>
                             {item.errorType && item.result !== "SUCCESS"
-                              ? `${meta.label} · ${item.errorType}`
-                              : meta.label}
+                              ? `${t(meta.label)} · ${item.errorType}`
+                              : t(meta.label)}
                           </Badge>
                         </Td>
                         <Td className="whitespace-nowrap text-ink-2">
@@ -171,11 +170,7 @@ export async function ResultsView({
               </Table>
 
               <div className="mt-3">
-                <FootNote>
-                  Runs that fail because of us are never counted against your
-                  plan. Failures caused by your own inputs or your connected
-                  service are.
-                </FootNote>
+                <FootNote>{t("Runs that fail because of us are never counted against your plan. Failures caused by your own inputs or your connected service are.")}</FootNote>
               </div>
             </>
           ) : null}
@@ -194,8 +189,8 @@ export async function ResultsView({
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-sm font-medium">{file.name}</div>
                       <div className="mt-0.5 text-xs text-ink-3">
-                        {formatBytes(file.sizeBytes)} · {item.product.title} v
-                        {item.productVersion} · {formatDay(file.createdAt)}
+                        {fmtBytes(t, file.sizeBytes)} · {item.product.title} v
+                        {item.productVersion} · {fmtDay(t, file.createdAt)}
                       </div>
                     </div>
                     <ButtonAnchor
@@ -203,16 +198,12 @@ export async function ResultsView({
                       target="_blank"
                       rel="noopener"
                       size="sm"
-                    >
-                      Open
-                    </ButtonAnchor>
+                    >{t("Open")}</ButtonAnchor>
                   </Card>
                 )),
               )}
               {runs.every((item) => item.artifacts.length === 0) ? (
-                <p className="py-12 text-center text-sm text-ink-3">
-                  No files yet.
-                </p>
+                <p className="py-12 text-center text-sm text-ink-3">{t("No files yet.")}</p>
               ) : null}
             </div>
           ) : null}
@@ -225,8 +216,8 @@ export async function ResultsView({
                 enabled: schedule.enabled,
                 productTitle: schedule.installation.product.title,
                 lastStatus: schedule.lastStatus,
-                nextRunAt: schedule.nextRunAt ? formatDate(schedule.nextRunAt) : null,
-                lastRunAt: schedule.lastRunAt ? formatDate(schedule.lastRunAt) : null,
+                nextRunAt: schedule.nextRunAt ? fmtDate(t, schedule.nextRunAt) : null,
+                lastRunAt: schedule.lastRunAt ? fmtDate(t, schedule.lastRunAt) : null,
               }))}
               installations={schedulable.map((installation) => ({
                 id: installation.id,
@@ -245,7 +236,7 @@ export async function ResultsView({
         <aside className="flex flex-col gap-5">
           {selected ? (
             <Card className="flex flex-col gap-3 p-4">
-              <SectionLabel>Selected result</SectionLabel>
+              <SectionLabel>{t("Selected result")}</SectionLabel>
 
               {artifact ? (
                 <>
@@ -261,7 +252,7 @@ export async function ResultsView({
                       {artifact.name}
                     </div>
                     <div className="mt-0.5 text-xs text-ink-3">
-                      {formatBytes(artifact.sizeBytes)} ·{" "}
+                      {fmtBytes(t, artifact.sizeBytes)} ·{" "}
                       {artifact.mimeType.split("/").at(-1)}
                     </div>
                   </div>
@@ -271,54 +262,46 @@ export async function ResultsView({
                       target="_blank"
                       rel="noopener"
                       size="sm"
-                    >
-                      Open
-                    </ButtonAnchor>
+                    >{t("Open")}</ButtonAnchor>
                     <ButtonAnchor
                       href={`/api/artifacts/${artifact.id}?download=1`}
                       download={artifact.name}
                       tone="secondary"
                       size="sm"
                     >
-                      <Download size={15} strokeWidth={1.8} />
-                      Download
-                    </ButtonAnchor>
+                      <Download size={15} strokeWidth={1.8} />{t("Download")}</ButtonAnchor>
                     <button
                       type="button"
                       className="inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] text-ink-2 hover:text-danger-ink"
                     >
-                      <Trash2 size={15} strokeWidth={1.8} />
-                      Delete
-                    </button>
+                      <Trash2 size={15} strokeWidth={1.8} />{t("Delete")}</button>
                   </div>
                 </>
               ) : (
-                <p className="text-[13px] text-ink-2">
-                  This run produced no file.
-                </p>
+                <p className="text-[13px] text-ink-2">{t("This run produced no file.")}</p>
               )}
 
               <Divider />
 
-              <SectionLabel className="text-ink-3">Where it came from</SectionLabel>
+              <SectionLabel className="text-ink-3">{t("Where it came from")}</SectionLabel>
               <dl className="flex flex-col gap-2 text-[13px]">
-                <Row label="Product" value={selected.product.title} />
-                <Row label="Version" value={`v${selected.productVersion}`} />
+                <Row label={t("Product")} value={selected.product.title} />
+                <Row label={t("Version")} value={`v${selected.productVersion}`} />
                 <Row
-                  label="Run"
-                  value={`${selected.runId} · ${formatDate(selected.startedAt)}`}
+                  label={t("Run")}
+                  value={`${selected.runId} · ${fmtDate(t, selected.startedAt)}`}
                 />
                 <Row
-                  label="Run by"
+                  label={t("Run by")}
                   value={`${user.name}${user.orgName ? ` — ${user.orgName}` : ""}`}
                 />
                 <Row
-                  label="Stored in"
+                  label={t("Stored in")}
                   value={
                     artifact
                       ? [
                           artifact.backend === "platform"
-                            ? "Platform storage"
+                            ? t("Platform storage")
                             : artifact.backend,
                           ...artifact.deliveredTo,
                         ].join(" + ")
@@ -331,9 +314,9 @@ export async function ResultsView({
 
           <Card className="flex flex-col gap-2 p-4">
             <div className="flex items-baseline justify-between">
-              <SectionLabel>Storage</SectionLabel>
+              <SectionLabel>{t("Storage")}</SectionLabel>
               <span className="text-[13px] text-ink-2">
-                {formatBytes(usedBytes)} of {formatBytes(quotaBytes)}
+                {t("{used} of {quota}", { used: fmtBytes(t, usedBytes), quota: fmtBytes(t, quotaBytes) })}
               </span>
             </div>
             <div className="h-1.5 overflow-hidden rounded-full bg-fill">

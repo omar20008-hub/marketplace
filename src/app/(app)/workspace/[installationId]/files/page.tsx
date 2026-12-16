@@ -5,18 +5,24 @@ import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { Card, FootNote, PageTitle, SectionLabel } from "@/components/ds";
 import { oauthStartUrl } from "@/lib/credentials";
-import { relativeTime } from "@/lib/readiness";
+
 import { processingStalled } from "@/server/knowledge/heartbeat";
 import { knowledgeUsage } from "@/server/knowledge/limits";
 import { AttachFolder, AutoRefresh, FileRow, SourceActions, SourceStatus } from "./parts";
 
-export const metadata = { title: "Files · Builder" };
+import { getT } from "@/i18n/server";
+import { agoTime } from "@/i18n/format";
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: t("Files · Builder") };
+}
 
 export default async function FilesPage({
   params,
 }: {
   params: Promise<{ installationId: string }>;
 }) {
+  const t = await getT();
   const { installationId } = await params;
   const user = await requireUser();
 
@@ -79,11 +85,10 @@ export default async function FilesPage({
           href="/tuning"
           className="mb-3 inline-flex items-center gap-1 text-[13px] text-ink-2 hover:text-ink"
         >
-          <ChevronLeft size={14} className="rtl:-scale-x-100" /> My Agents
-        </Link>
+          <ChevronLeft size={14} className="rtl:-scale-x-100" />{t("My Agents")}</Link>
         <PageTitle
-          title={`Files · ${installation.product.title}`}
-          meta="What this assistant can read. It answers only from these files, and only yours."
+          title={t("Files · {name}", { name: installation.product.title })}
+          meta={t("What this assistant can read. It answers only from these files, and only yours.")}
         />
       </div>
 
@@ -91,30 +96,26 @@ export default async function FilesPage({
         <p
           role="alert"
           className="rounded-card bg-warn-tint px-4 py-3 text-[13px] leading-relaxed text-warn-ink"
-        >
-          Processing has not started. The scheduled worker that reads your files may be
-          stopped, so they will stay on &ldquo;Syncing&rdquo; until it runs again. Ask the
-          platform administrator to check it.
-        </p>
+        >{t("Processing has not started. The scheduled worker that reads your files may be stopped, so they will stay on “Syncing” until it runs again. Ask the platform administrator to check it.")}</p>
       ) : null}
 
       {installation.knowledgeSources.length === 0 ? (
         <section className="flex flex-col gap-3">
-          <SectionLabel>Choose a folder</SectionLabel>
+          <SectionLabel>{t("Choose a folder")}</SectionLabel>
           {drive?.status === "ACTIVE" ? (
             <AttachFolder installationId={installation.id} />
           ) : (
             <Card className="flex flex-wrap items-center gap-3 p-4">
               <p className="min-w-0 flex-1 text-[13px] text-ink-2">
                 {drive?.status === "EXPIRED"
-                  ? "Your Google Suite connection expired. Reconnect it to choose a folder."
-                  : "Connect Google Suite to choose a folder."}
+                  ? t("Your Google Suite connection expired. Reconnect it to choose a folder.")
+                  : t("Connect Google Suite to choose a folder.")}
               </p>
               <a
                 href={oauthStartUrl(`/workspace/${installation.id}/files`)}
                 className="rounded-full bg-ink px-3.5 py-1.5 text-[13px] font-medium text-canvas"
               >
-                {drive?.status === "EXPIRED" ? "Reconnect" : "Connect"}
+                {drive?.status === "EXPIRED" ? t("Reconnect") : t("Connect")}
               </a>
             </Card>
           )}
@@ -136,41 +137,34 @@ export default async function FilesPage({
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-sm font-medium">{source.folderName}</div>
                     <div className="mt-0.5 text-xs text-ink-3">
-                      Google Drive
+                      {t("Google Drive")}
                       {checking.has(source.id)
-                        ? " · checking now…"
+                        ? ` · ${t("checking now…")}`
                         : source.lastSyncedAt
-                          ? ` · checked ${relativeTime(source.lastSyncedAt)}`
-                          : " · not checked yet"}
+                          ? ` · ${t("checked {when}", { when: agoTime(t, source.lastSyncedAt) })}`
+                          : ` · ${t("not checked yet")}`}
                     </div>
                   </div>
                   <SourceStatus status={source.status} busy={busy} failed={counts.failed} />
                 </div>
 
                 <p className="text-[13px] text-ink-2">
-                  {counts.ready} ready
-                  {counts.pending ? ` · ${counts.pending} being read` : ""}
-                  {counts.failed ? ` · ${counts.failed} failed` : ""}
-                  {counts.skipped ? ` · ${counts.skipped} skipped` : ""}
+                  {t("{n} ready", { n: counts.ready })}
+                  {counts.pending ? ` · ${t("{n} being read", { n: counts.pending })}` : ""}
+                  {counts.failed ? ` · ${t("{failed} failed", { failed: counts.failed })}` : ""}
+                  {counts.skipped ? ` · ${t("{n} skipped", { n: counts.skipped })}` : ""}
                 </p>
 
                 {source.status === "NEEDS_RECONNECT" ? (
-                  <p role="alert" className="text-[13px] text-danger-ink">
-                    Your Google connection stopped working, so this folder is not being
-                    kept up to date.{" "}
-                    <a
+                  <p role="alert" className="text-[13px] text-danger-ink">{t.rich("Your Google connection stopped working, so this folder is not being kept up to date. {a}", { a: <a
                       href={oauthStartUrl(`/workspace/${installation.id}/files`)}
                       className="font-medium underline"
-                    >
-                      Reconnect
-                    </a>
+                    >{t("Reconnect")}</a> })}
                   </p>
                 ) : source.lastError ? (
                   <p className="flex flex-wrap items-center gap-x-2 text-[13px] text-warn-ink">
-                    {source.lastError}
-                    <a href="/pricing" className="font-medium underline">
-                      See plan options
-                    </a>
+                    {t(source.lastError)}
+                    <a href="/pricing" className="font-medium underline">{t("See plan options")}</a>
                   </p>
                 ) : null}
 
@@ -197,7 +191,7 @@ export default async function FilesPage({
                 </ul>
               ) : (
                 <p className="text-[13px] text-ink-3">
-                  {busy ? "Looking through the folder…" : "This folder has no files yet."}
+                  {busy ? t("Looking through the folder…") : t("This folder has no files yet.")}
                 </p>
               )}
             </section>
@@ -206,16 +200,16 @@ export default async function FilesPage({
       )}
 
       <p className="text-xs text-ink-3">
-        {usage.files.toLocaleString()} of {usage.maxFiles.toLocaleString()} files and{" "}
-        {usage.sources} of {usage.maxSources} folder{usage.maxSources === 1 ? "" : "s"} used on
-        your {usage.planName} plan.
+        {t("{files} of {maxFiles} files and {sources} of {maxSources} folders used on your {plan} plan.", {
+          files: usage.files.toLocaleString(),
+          maxFiles: usage.maxFiles.toLocaleString(),
+          sources: usage.sources,
+          maxSources: usage.maxSources,
+          plan: t(usage.planName),
+        })}
       </p>
 
-      <FootNote>
-        Files are read-only and never modified. Add or edit a file in the folder and
-        it appears here within moments; remove the folder here and everything indexed
-        from it is deleted.
-      </FootNote>
+      <FootNote>{t("Files are read-only and never modified. Add or edit a file in the folder and it appears here within moments; remove the folder here and everything indexed from it is deleted.")}</FootNote>
     </div>
   );
 }
