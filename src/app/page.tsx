@@ -7,7 +7,7 @@ import { Badge, ButtonLink } from "@/components/ds";
 import { ProductGlyph } from "@/components/app/product-glyph";
 import { Composer } from "@/components/app/composer";
 import { AppShell } from "@/components/app/app-shell";
-import { GuestLanding } from "@/components/app/guest-landing";
+import { GuestChat } from "@/components/app/guest-chat";
 import { readinessFor } from "@/lib/readiness";
 
 import { getT } from "@/i18n/server";
@@ -32,15 +32,32 @@ export default async function HomePage() {
   const t = await getT();
   const user = await currentUser();
 
+  // A visitor gets the same page as a member: the chat. What they cannot do is run something
+  // they own, so there is no workspace row, and the chat is not saved.
   if (!user) {
-    const featured = await prisma.product.findMany({
-      where: { status: "PUBLISHED" },
-      orderBy: { createdAt: "desc" },
-      take: 3,
-      select: { slug: true, title: true, summary: true, category: true, kind: true },
-    });
+    return (
+      <AppShell>
+        <div className="flex min-h-full flex-col">
+          <header className="flex h-14 items-center justify-between px-4 md:pe-4 md:ps-5">
+            <div className="flex h-9 items-center gap-1.5 rounded-row px-2.5 text-base font-medium">Builder</div>
+            <ButtonLink href="/login" tone="primary" size="sm" className="h-[34px]">
+              {t("Log in")}
+            </ButtonLink>
+          </header>
 
-    return <GuestLanding products={featured} />;
+          <div className="flex flex-1 flex-col items-center px-5 pt-12 pb-16 md:px-10 md:pt-24">
+            <h1 className="text-center text-[30px] leading-tight font-medium tracking-[-0.02em]">{t("What do you want to get done?")}</h1>
+            <p className="mt-2.5 max-w-[520px] text-center text-[15px] text-ink-2">{t("Ask anything, or describe a task…")}</p>
+
+            <GuestChat className="mt-8" suggestions={SUGGESTIONS.map((text) => t(text))} />
+
+            <Link href="/tuning?tab=discover" className="mt-6 text-[13px]">
+              {t("Browse the Marketplace")}
+            </Link>
+          </div>
+        </div>
+      </AppShell>
+    );
   }
 
   const [installations, accounts, runCounts] = await Promise.all([
