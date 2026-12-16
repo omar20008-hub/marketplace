@@ -101,7 +101,7 @@ export function GuestChat({
             message.role === "USER" ? (
               <div
                 key={index}
-                className="self-end rounded-card rounded-br-[6px] bg-fill px-4 py-2.5 text-[15px]"
+                className="self-end rounded-card rounded-ee-[6px] bg-fill px-4 py-2.5 text-[15px]"
               >
                 {message.body}
               </div>
@@ -122,7 +122,7 @@ export function GuestChat({
           void send(text);
         }}
       >
-        <div className="rounded-composer border border-line bg-canvas py-4 pr-3 pb-3 pl-5 shadow-[0_4px_24px_rgba(0,0,0,0.05)]">
+        <div className="rounded-composer border border-line bg-canvas py-4 pe-3 pb-3 ps-5 shadow-[0_4px_24px_rgba(0,0,0,0.05)]">
           <textarea
             dir="auto"
             rows={1}
@@ -172,7 +172,7 @@ export function GuestChat({
               key={suggestion}
               type="button"
               onClick={() => void send(suggestion)}
-              className="flex h-[46px] items-center gap-3.5 rounded-[12px] px-3 text-left text-[15px] text-ink-2 hover:bg-fill"
+              className="flex h-[46px] items-center gap-3.5 rounded-[12px] px-3 text-start text-[15px] text-ink-2 hover:bg-fill"
             >
               <Sparkles size={17} strokeWidth={1.8} className="flex-none text-ink-3" />
               <span className="truncate">{suggestion}</span>

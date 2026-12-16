@@ -84,7 +84,7 @@ export function RunCard({ run }: { run: RunCardData }) {
             </p>
           </div>
         </div>
-        <div className="flex flex-wrap gap-2 sm:pl-[52px]">
+        <div className="flex flex-wrap gap-2 sm:ps-[52px]">
           {planLimit ? (
             <>
               <ButtonLink href="/pricing" size="sm">
@@ -124,9 +124,9 @@ export function RunCard({ run }: { run: RunCardData }) {
               <span className="text-[13px] font-medium">
                 {field.label}
                 {field.required !== false ? (
-                  <span className="ml-1 font-normal text-ink-3">· required</span>
+                  <span className="ms-1 font-normal text-ink-3">· required</span>
                 ) : field.note ? (
-                  <span className="ml-1 font-normal text-ink-3">· {field.note}</span>
+                  <span className="ms-1 font-normal text-ink-3">· {field.note}</span>
                 ) : null}
               </span>
               <Input
@@ -162,7 +162,7 @@ export function RunCard({ run }: { run: RunCardData }) {
           <Badge tone={failed ? "blocked" : "ready"}>
             {failed ? "Failed" : "Ready"}
           </Badge>
-          <a href={`/marketplace/${run.product.slug}`} className="ml-auto text-[13px]">
+          <a href={`/marketplace/${run.product.slug}`} className="ms-auto text-[13px]">
             Change product
           </a>
         </div>
@@ -200,7 +200,7 @@ export function RunCard({ run }: { run: RunCardData }) {
                 </span>
                 {/* Synthesised steps carry no timing of their own; an empty
                     column is more honest than a row of dashes. */}
-                <span className="ml-auto font-mono text-xs text-ink-3">
+                <span className="ms-auto font-mono text-xs text-ink-3">
                   {step.status === "QUEUED"
                     ? "queued"
                     : step.status === "RUNNING"

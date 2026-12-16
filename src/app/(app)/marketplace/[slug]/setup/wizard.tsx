@@ -284,7 +284,7 @@ export function SetupWizard({
                                     <span className="text-[13px] font-medium">
                                       {field.label}
                                       {field.required ? (
-                                        <span className="ml-1 font-normal text-ink-3">
+                                        <span className="ms-1 font-normal text-ink-3">
                                           · required
                                         </span>
                                       ) : null}

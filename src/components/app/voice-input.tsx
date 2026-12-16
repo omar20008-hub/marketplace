@@ -252,7 +252,7 @@ export function VoiceBar({
         <X size={16} strokeWidth={2} />
       </button>
       <Waveform analyser={analyser} />
-      <span className="w-10 flex-none text-right text-[13px] tabular-nums text-ink-3">{clock(state.seconds)}</span>
+      <span className="w-10 flex-none text-end text-[13px] tabular-nums text-ink-3">{clock(state.seconds)}</span>
       <button
         type="button"
         aria-label="Use this recording"

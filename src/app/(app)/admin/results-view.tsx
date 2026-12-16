@@ -137,7 +137,7 @@ export async function ResultsView({
                           >
                             {item.product.title}
                           </Link>
-                          <Mono className="ml-1.5">v{item.productVersion}</Mono>
+                          <Mono className="ms-1.5">v{item.productVersion}</Mono>
                         </Td>
                         <Td className="whitespace-nowrap text-ink-2">
                           {formatDate(item.startedAt)}
@@ -355,7 +355,7 @@ function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex justify-between gap-3">
       <dt className="flex-none text-ink-3">{label}</dt>
-      <dd className="min-w-0 text-right">{value}</dd>
+      <dd className="min-w-0 text-end">{value}</dd>
     </div>
   );
 }

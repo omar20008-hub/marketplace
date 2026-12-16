@@ -84,7 +84,7 @@ export function Composer({
         }}
       >
         <input type="hidden" name="installationId" value={pinned} />
-        <div className="rounded-composer border border-line bg-canvas py-4 pr-3 pb-3 pl-5 shadow-[0_4px_24px_rgba(0,0,0,0.05)]">
+        <div className="rounded-composer border border-line bg-canvas py-4 pe-3 pb-3 ps-5 shadow-[0_4px_24px_rgba(0,0,0,0.05)]">
           <PendingTextarea
             name="task"
             dir="auto"
@@ -122,7 +122,7 @@ export function Composer({
               voice.state.phase !== "idle" && "hidden",
             )}
           >
-            <div className="-ml-2 flex items-center gap-1.5">
+            <div className="-ms-2 flex items-center gap-1.5">
               <AttachButton attachments={attachments} />
               {voice.supported ? <VoiceButton onStart={voice.start} /> : null}
               <button
@@ -149,7 +149,7 @@ export function Composer({
                 Schedule
               </Link>
             </div>
-            <PendingNote className="mr-2 text-[13px] text-ink-3" />
+            <PendingNote className="me-2 text-[13px] text-ink-3" />
             <SendButton disabled={(!text.trim() && attachments.items.length === 0) || attachments.uploading} />
           </div>
         </div>
@@ -164,7 +164,7 @@ export function Composer({
               setPinned("");
               setPicking(false);
             }}
-            className="rounded-row px-2.5 py-2 text-left text-sm text-ink-2 hover:bg-fill"
+            className="rounded-row px-2.5 py-2 text-start text-sm text-ink-2 hover:bg-fill"
           >
             Let Builder choose
           </button>
@@ -176,7 +176,7 @@ export function Composer({
                 setPinned(product.id);
                 setPicking(false);
               }}
-              className="rounded-row px-2.5 py-2 text-left text-sm hover:bg-fill"
+              className="rounded-row px-2.5 py-2 text-start text-sm hover:bg-fill"
             >
               {product.title}
             </button>
@@ -191,7 +191,7 @@ export function Composer({
               key={suggestion}
               type="button"
               onClick={() => setText(suggestion)}
-              className="flex h-[46px] items-center gap-3.5 rounded-[12px] px-3 text-left text-[15px] text-ink-2 hover:bg-fill"
+              className="flex h-[46px] items-center gap-3.5 rounded-[12px] px-3 text-start text-[15px] text-ink-2 hover:bg-fill"
             >
               <Sparkles size={17} strokeWidth={1.8} className="flex-none text-ink-3" />
               <span className="truncate">{suggestion}</span>

@@ -134,7 +134,7 @@ export async function DiscoverView({ params }: { params: Search }) {
       </header>
 
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-        <div className="flex min-w-0 flex-1 flex-col gap-4 px-5 pt-3 pb-10 lg:pr-7">
+        <div className="flex min-w-0 flex-1 flex-col gap-4 px-5 pt-3 pb-10 lg:pe-7">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex gap-1 text-sm">
               {SORTS.map((option) => {
@@ -243,7 +243,7 @@ function Section({
               </p>
             </div>
             <span className="flex size-8 flex-none items-center justify-center rounded-full text-ink-3 group-hover:bg-fill group-hover:text-ink">
-              <ArrowUpRight size={17} strokeWidth={1.8} />
+              <ArrowUpRight size={17} strokeWidth={1.8} className="rtl:-scale-x-100" />
             </span>
           </Link>
         ))}

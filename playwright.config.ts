@@ -56,6 +56,22 @@ export default defineConfig({
 
   use: {
     baseURL: process.env.E2E_BASE_URL ?? "http://localhost:3000",
+    // The suite reads the English interface; Arabic is the platform default.
+    storageState: {
+      cookies: [
+        {
+          name: "locale",
+          value: "en",
+          domain: new URL(process.env.E2E_BASE_URL ?? "http://localhost:3000").hostname,
+          path: "/",
+          expires: -1,
+          httpOnly: false,
+          secure: false,
+          sameSite: "Lax",
+        },
+      ],
+      origins: [],
+    },
     trace: "retain-on-failure",
     ...devices["Desktop Chrome"],
     ...(executablePath ? { launchOptions: { executablePath } } : {}),

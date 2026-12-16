@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Noto_Sans_Arabic } from "next/font/google";
 import "./globals.css";
+import { ar } from "@/i18n/dictionary";
+import { directionOf } from "@/i18n/core";
+import { I18nProvider } from "@/i18n/client";
+import { getLocale } from "@/i18n/server";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -12,23 +16,35 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+// Latin text keeps Geist; Arabic letters fall through to this one.
+const arabic = Noto_Sans_Arabic({
+  variable: "--font-arabic",
+  subsets: ["arabic"],
+});
+
 export const metadata: Metadata = {
   title: "Builder",
   description:
     "Agents you can run, from a marketplace you can trust.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const locale = await getLocale();
   return (
     <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      lang={locale}
+      dir={directionOf(locale)}
+      className={`${geistSans.variable} ${geistMono.variable} ${arabic.variable} h-full antialiased`}
     >
-      <body className="min-h-full">{children}</body>
+      <body className="min-h-full">
+        <I18nProvider locale={locale} dictionary={locale === "ar" ? ar : {}}>
+          {children}
+        </I18nProvider>
+      </body>
     </html>
   );
 }

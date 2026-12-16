@@ -45,7 +45,7 @@
   --radius-modal: 24px;
   --radius-composer: 28px;
 
-  --font-sans: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-geist-sans), var(--font-arabic), system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 

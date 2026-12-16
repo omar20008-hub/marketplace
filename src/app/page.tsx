@@ -74,7 +74,7 @@ export default async function HomePage() {
   return (
     <AppShell>
       <div className="flex min-h-full flex-col">
-        <header className="flex h-14 items-center justify-between px-4 md:pr-4 md:pl-5">
+        <header className="flex h-14 items-center justify-between px-4 md:pe-4 md:ps-5">
           <div className="flex h-9 items-center gap-1.5 rounded-row px-2.5 text-base font-medium">
             Builder <span className="font-normal text-ink-3">Auto</span>
             <ChevronDown size={16} strokeWidth={1.8} className="text-ink-3" />

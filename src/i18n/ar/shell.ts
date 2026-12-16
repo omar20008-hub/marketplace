@@ -1,0 +1,30 @@
+import type { Dictionary } from "../core";
+
+/** The frame around every screen: sidebar, language switch, shared words. */
+export const shell: Dictionary = {
+  "New task": "مهمة جديدة",
+  "Tuning": "الضبط",
+  "Memory": "الذاكرة",
+  "Files": "الملفات",
+  "Creator studio": "استوديو المنشئ",
+  "Admin": "الإدارة",
+  "Search tasks": "البحث في المهام",
+  "Close search": "إغلاق البحث",
+  "Search tasks…": "ابحث في المهام…",
+  "Open menu": "فتح القائمة",
+  "Close menu": "إغلاق القائمة",
+  "Sign out": "تسجيل الخروج",
+  "Log in": "تسجيل الدخول",
+  "Save your work and connect accounts": "احفظ عملك واربط حساباتك",
+  "No task matches “{query}”.": "لا توجد مهمة تطابق «{query}».",
+  "Today": "اليوم",
+  "Yesterday": "أمس",
+  "Earlier": "سابقًا",
+  "Language": "اللغة",
+  "العربية": "العربية",
+  "English": "English",
+  "{n} credit|{n} credits": "لا رصيد|رصيد واحد|رصيدان|{n} أرصدة|{n} رصيدًا|{n} رصيد",
+  "Free": "المجانية",
+  "Pro": "الاحترافية",
+  "Team": "الفريق",
+};

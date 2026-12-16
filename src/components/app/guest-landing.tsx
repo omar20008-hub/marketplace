@@ -149,7 +149,7 @@ export function GuestLanding({ products }: { products: FeaturedProduct[] }) {
             <div className="mt-8 flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:items-center">
               <ButtonLink href="/login" size="md" className="h-11 px-6">
                 Get started
-                <ArrowRight size={16} strokeWidth={1.8} />
+                <ArrowRight size={16} strokeWidth={1.8} className="rtl:-scale-x-100" />
               </ButtonLink>
               <ButtonLink href="/tuning?tab=discover" tone="secondary" size="md" className="h-11 px-6">
                 <Store size={16} strokeWidth={1.8} />
@@ -169,8 +169,8 @@ export function GuestLanding({ products }: { products: FeaturedProduct[] }) {
                 <span className="rounded-full border border-line px-3 py-1.5 text-xs text-ink-2">
                   Schedule
                 </span>
-                <span className="ml-auto flex size-8 items-center justify-center rounded-full bg-ink text-white">
-                  <ArrowRight size={14} strokeWidth={1.8} />
+                <span className="ms-auto flex size-8 items-center justify-center rounded-full bg-ink text-white">
+                  <ArrowRight size={14} strokeWidth={1.8} className="rtl:-scale-x-100" />
                 </span>
               </div>
             </div>
@@ -412,7 +412,7 @@ export function GuestLanding({ products }: { products: FeaturedProduct[] }) {
             <div className="flex flex-col gap-2.5 sm:flex-row">
               <ButtonLink href="/login" size="md" className="h-11 px-6">
                 Get started
-                <ArrowRight size={16} strokeWidth={1.8} />
+                <ArrowRight size={16} strokeWidth={1.8} className="rtl:-scale-x-100" />
               </ButtonLink>
               <ButtonLink href="/creator" tone="secondary" size="md" className="h-11 px-6">
                 Publish a product

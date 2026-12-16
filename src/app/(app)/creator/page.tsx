@@ -331,7 +331,7 @@ export default async function CreatorPage({
                 v{selected.product.version} stays published and unaffected.
                 Existing users keep their version until they upgrade.
               </FootNote>
-              <div className="ml-auto flex gap-2">
+              <div className="ms-auto flex gap-2">
                 <ButtonLink href="/creator/upload" tone="secondary" size="sm">
                   Upload fixed file
                 </ButtonLink>
@@ -369,7 +369,7 @@ function Check({
   override?: string;
 }) {
   return (
-    <span className="flex items-center gap-2 rounded-full border border-selected py-1.5 pr-2 pl-3 text-[13px]">
+    <span className="flex items-center gap-2 rounded-full border border-selected py-1.5 pe-2 ps-3 text-[13px]">
       {label}
       <Badge tone={CHECK_TONE[state]}>{override ?? CHECK_LABEL[state]}</Badge>
     </span>

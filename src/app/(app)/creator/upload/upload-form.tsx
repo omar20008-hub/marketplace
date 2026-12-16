@@ -99,13 +99,13 @@ export function UploadForm() {
             name="file"
             accept="application/json,.json"
             required
-            className="w-full rounded-row border border-line px-3 py-2 text-sm file:mr-3 file:rounded-full file:border-0 file:bg-ink file:px-3 file:py-1.5 file:text-white"
+            className="w-full rounded-row border border-line px-3 py-2 text-sm file:me-3 file:rounded-full file:border-0 file:bg-ink file:px-3 file:py-1.5 file:text-white"
           />
         </Field>
 
         <Card className="p-4">
           <p className="text-[13px] font-medium">What the check requires</p>
-          <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-4 text-[13px] text-ink-2">
+          <ul className="mt-2 flex list-disc flex-col gap-1.5 ps-4 text-[13px] text-ink-2">
             <li>
               A fully exported n8n agent file whose first node is the callable
               trigger (n8n&apos;s{" "}

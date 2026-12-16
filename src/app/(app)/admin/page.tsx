@@ -365,7 +365,7 @@ export default async function AdminPage({
                     <span className="font-medium">{entry.actor.name}</span>
                     <span className="text-ink-2">{entry.action}</span>
                     <span>{entry.subject}</span>
-                    <span className="ml-auto truncate text-xs text-ink-3">
+                    <span className="ms-auto truncate text-xs text-ink-3">
                       {entry.reason}
                     </span>
                   </div>

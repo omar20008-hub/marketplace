@@ -34,7 +34,7 @@ export function DiscoverView({
       <div className="flex flex-wrap items-center gap-3">
         <SectionLabel>All connectors</SectionLabel>
         <Meta>{entries.length}</Meta>
-        <form action="/tuning" method="get" className="ml-auto w-full sm:w-72">
+        <form action="/tuning" method="get" className="ms-auto w-full sm:w-72">
           <input type="hidden" name="tab" value="discover" />
           <input type="hidden" name="kind" value="connector" />
           <input

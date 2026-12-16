@@ -71,7 +71,7 @@ export default async function PostsPage({
           href="/tuning"
           className="mb-3 inline-flex items-center gap-1 text-[13px] text-ink-2 hover:text-ink"
         >
-          <ChevronLeft size={14} /> My Agents
+          <ChevronLeft size={14} className="rtl:-scale-x-100" /> My Agents
         </Link>
         <PageTitle
           title={`Posts · ${installation.product.title}`}
@@ -143,7 +143,7 @@ function PostRow({
           {post.networks.map((network) => NETWORK[network] ?? network).join(" · ")}
         </span>
         {cancellable && post.status === "SCHEDULED" ? (
-          <form action={cancelPost} className="ml-auto">
+          <form action={cancelPost} className="ms-auto">
             <input type="hidden" name="postId" value={post.id} />
             <Button type="submit" size="sm" tone="secondary">
               Cancel

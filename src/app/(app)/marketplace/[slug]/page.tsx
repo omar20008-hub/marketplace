@@ -180,13 +180,13 @@ export default async function ProductPage({
               <table className="w-full border-collapse text-sm">
                 <thead>
                   <tr>
-                    <th className="border-b border-selected px-4 py-2.5 text-left text-xs font-normal text-ink-3">
+                    <th className="border-b border-selected px-4 py-2.5 text-start text-xs font-normal text-ink-3">
                       Requirement
                     </th>
-                    <th className="border-b border-selected px-4 py-2.5 text-left text-xs font-normal text-ink-3">
+                    <th className="border-b border-selected px-4 py-2.5 text-start text-xs font-normal text-ink-3">
                       Provided by
                     </th>
-                    <th className="border-b border-selected px-4 py-2.5 text-left text-xs font-normal text-ink-3">
+                    <th className="border-b border-selected px-4 py-2.5 text-start text-xs font-normal text-ink-3">
                       Status
                     </th>
                   </tr>

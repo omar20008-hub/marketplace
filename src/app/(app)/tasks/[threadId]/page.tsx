@@ -61,7 +61,7 @@ export default async function ThreadPage({
       <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-selected px-5 py-3">
         <h1 className="text-base font-medium">{thread.title}</h1>
         {latestRun ? <Mono>Run {latestRun.runId}</Mono> : null}
-        <div className="ml-auto flex items-center gap-4 text-[13px] text-ink-2">
+        <div className="ms-auto flex items-center gap-4 text-[13px] text-ink-2">
           <span>Runs in background</span>
           <button type="button" className="text-link hover:text-link-strong">
             Save as task
@@ -76,7 +76,7 @@ export default async function ThreadPage({
             <div key={message.id} className="flex flex-col gap-4">
               {message.role === "USER" ? (
                 <div className="flex flex-col items-end gap-2 self-end">
-                  <div className="rounded-card rounded-br-[6px] bg-fill px-4 py-2.5 text-[15px]">
+                  <div className="rounded-card rounded-ee-[6px] bg-fill px-4 py-2.5 text-[15px]">
                     {message.body}
                   </div>
                   <MediaPreviews text={message.body} />

@@ -59,7 +59,7 @@ export function FollowUp({ threadId, waiting = false }: { threadId: string; wait
           sending.current = false;
         }
       }}
-      className="flex flex-col rounded-composer border border-line bg-canvas py-2.5 pr-2.5 pl-3"
+      className="flex flex-col rounded-composer border border-line bg-canvas py-2.5 pe-2.5 ps-3"
     >
       <input type="hidden" name="threadId" value={threadId} />
       {voice.state.phase !== "idle" ? (

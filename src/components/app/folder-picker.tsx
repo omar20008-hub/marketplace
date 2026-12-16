@@ -104,7 +104,7 @@ export function FolderPicker({
         <nav aria-label="Folder path" className="flex min-w-0 flex-wrap items-center gap-1 text-[13px]">
           {trail.map((crumb, index) => (
             <span key={crumb.id} className="flex items-center gap-1">
-              {index > 0 ? <ChevronRight size={13} className="text-ink-3" /> : null}
+              {index > 0 ? <ChevronRight size={13} className="text-ink-3 rtl:-scale-x-100" /> : null}
               <button
                 type="button"
                 disabled={index === trail.length - 1}
@@ -150,11 +150,11 @@ export function FolderPicker({
                 <button
                   type="button"
                   onClick={() => setTrail([ROOT, SHARED])}
-                  className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm hover:bg-fill"
+                  className="flex w-full items-center gap-2 px-3 py-2.5 text-start text-sm hover:bg-fill"
                 >
                   <Folder size={16} strokeWidth={1.8} className="text-ink-3" />
                   <span className="flex-1">Shared with me</span>
-                  <ChevronRight size={14} className="text-ink-3" />
+                  <ChevronRight size={14} className="text-ink-3 rtl:-scale-x-100" />
                 </button>
               </li>
             ) : null}
@@ -169,7 +169,7 @@ export function FolderPicker({
                 <button
                   type="button"
                   onClick={() => setTrail([...trail, folder])}
-                  className="flex min-w-0 flex-1 items-center gap-2 py-1 text-left text-sm hover:text-ink"
+                  className="flex min-w-0 flex-1 items-center gap-2 py-1 text-start text-sm hover:text-ink"
                 >
                   <Folder size={16} strokeWidth={1.8} className="flex-none text-ink-3" />
                   <span className="truncate">{folder.name}</span>

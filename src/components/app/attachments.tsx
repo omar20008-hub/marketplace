@@ -128,7 +128,7 @@ export function AttachmentList({ attachments }: { attachments: Attachments }) {
             <span
               key={item.id}
               title={item.unreadable ? `Saved, but ${item.unreadable}` : undefined}
-              className="flex max-w-[220px] items-center gap-2 rounded-full bg-fill py-1 pr-1.5 pl-1 text-xs text-ink-2"
+              className="flex max-w-[220px] items-center gap-2 rounded-full bg-fill py-1 pe-1.5 ps-1 text-xs text-ink-2"
             >
               {item.url ? (
                 // eslint-disable-next-line @next/next/no-img-element -- a small preview of the user's own upload
