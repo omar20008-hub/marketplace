@@ -18,7 +18,9 @@ export function LoginForm() {
 
   return (
     <>
-      <form action={formAction} className="mt-8 flex flex-col gap-4">
+      <GoogleButton first label={t("Sign in with Google")} />
+
+      <form action={formAction} className="mt-6 flex flex-col gap-4">
         <Field label={t("Email")}>
           <Input
             name="email"
@@ -46,8 +48,6 @@ export function LoginForm() {
           {pending ? t("Signing in…") : t("Sign in")}
         </Button>
       </form>
-
-      <GoogleButton label={t("Sign in with Google")} />
 
       <p className="mt-6 text-center text-[13px] text-ink-2">{t.rich("New to Builder? {link}", { link: <Link href="/signup" className="font-medium text-link-ink hover:underline">{t("Create an account")}</Link> })}
       </p>
