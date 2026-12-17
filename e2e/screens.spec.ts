@@ -94,7 +94,7 @@ test.describe("before signing in", () => {
   });
 
   test("every private screen redirects to the sign-in page", async ({ page }) => {
-    for (const path of ["/workspace", "/results", "/accounts", "/admin"]) {
+    for (const path of ["/tuning", "/tuning?tab=discover", "/pricing", "/workspace", "/results", "/accounts", "/admin"]) {
       await page.goto(path);
       await expect(page, `${path} should require signing in`).toHaveURL(/\/login/);
     }
