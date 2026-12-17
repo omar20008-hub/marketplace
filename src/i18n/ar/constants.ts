@@ -19,7 +19,7 @@ export const constants: Dictionary = {
   "Builder · Agents and products you can run": "Builder · وكلاء ومنتجات يمكنك تشغيلها",
   "Create an account · Builder": "إنشاء حساب · Builder",
   "Welcome · Builder": "مرحبًا · Builder",
-  "Agents you can run, from a marketplace you can trust.": "أنجز مهامك بوكلاء جاهزين، دون بناء أو تعقيد.",
+  "Agents you can run, from a marketplace you can trust.": "جرب Builder وارقد وامن",
   // health
   "Answering. Installs run as normal.": "يستجيب. تعمل التثبيتات كالمعتاد.",
   "Refusing the platform's key. Installs are paused. Create a new key in n8n and save it on the n8n account credential.":
