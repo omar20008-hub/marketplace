@@ -21,8 +21,7 @@ export async function signIn(page: Page, email: string, password: string = PASSW
 }
 
 /**
- * Signing out lands on the home page, which is open to guests, or on the sign-in
- * form — either is "signed out". What matters is that the session is gone, so
+ * Signing out lands on the sign-in form. What matters is that the session is gone, so
  * the sign-out button is no longer on screen.
  */
 export async function signOut(page: Page) {
