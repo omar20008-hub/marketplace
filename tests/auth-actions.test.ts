@@ -191,7 +191,7 @@ describe("login", () => {
 });
 
 describe("logout", () => {
-  it("clears the session and sends them to the home page, which renders as a guest", async () => {
+  it("clears the session and sends them to the sign-in page", async () => {
     const user = await makeUser("nora@acme.co");
     await attempt_({ email: "nora@acme.co", password: "builder" });
     await expect(readSession()).resolves.toEqual({ userId: user.id });
@@ -204,11 +204,8 @@ describe("logout", () => {
       else throw error;
     }
 
-    // Not /login: that would put a form in front of someone who has done
-    // nothing wrong. "/" already renders for a guest, so that is where
-    // signing out lands them, same as opening the product with no session at
-    // all.
-    expect(destination).toBe("/");
+    // "/" would only bounce a visitor to the sign-in page, so go there directly.
+    expect(destination).toBe("/login");
     await expect(readSession()).resolves.toBeNull();
   });
 });

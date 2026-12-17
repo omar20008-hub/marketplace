@@ -88,14 +88,13 @@ test.describe("signed in as a creator", () => {
 });
 
 test.describe("before signing in", () => {
-  test("the home page is open to guests, with a way to sign in", async ({ page }) => {
+  test("the home page sends a visitor to the sign-in page", async ({ page }) => {
     await page.goto("/");
-    await expect(page).toHaveURL(/\/$/);
-    await expect(page.locator('a[href="/login"]').first()).toBeVisible();
+    await expect(page).toHaveURL(/\/login/);
   });
 
   test("every private screen redirects to the sign-in page", async ({ page }) => {
-    for (const path of ["/workspace", "/results", "/accounts", "/admin"]) {
+    for (const path of ["/tuning", "/tuning?tab=discover", "/pricing", "/workspace", "/results", "/accounts", "/admin"]) {
       await page.goto(path);
       await expect(page, `${path} should require signing in`).toHaveURL(/\/login/);
     }
