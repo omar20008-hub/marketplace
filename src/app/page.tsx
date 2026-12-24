@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { ChevronDown, Sparkles } from "lucide-react";
 import { prisma } from "@/lib/db";
@@ -8,12 +7,20 @@ import { Badge, ButtonLink } from "@/components/ds";
 import { ProductGlyph } from "@/components/app/product-glyph";
 import { Composer } from "@/components/app/composer";
 import { AppShell } from "@/components/app/app-shell";
+import { GuestChat } from "@/components/app/guest-chat";
 import { readinessFor } from "@/lib/readiness";
 
 import { getT } from "@/i18n/server";
 import { agoDays } from "@/i18n/format";
 import { msg } from "@/i18n/core";
-export const metadata: Metadata = { title: "New task · Builder" };
+export async function generateMetadata(): Promise<Metadata> {
+  const user = await currentUser();
+  return {
+    title: user
+      ? "New task · Builder"
+      : "Builder · Agents and products you can run",
+  };
+}
 
 const SUGGESTIONS = [
   msg("Summarise this week's sales and send it to Teams"),
@@ -25,9 +32,33 @@ export default async function HomePage() {
   const t = await getT();
   const user = await currentUser();
 
-  // The chat and running agents need an account, so the front door for a visitor is the
-  // sign-in page. Browsing the catalogue stays open at /tuning?tab=discover.
-  if (!user) redirect("/login");
+  // A visitor gets the same page as a member: the chat. What they cannot do is run something
+  // they own, so there is no workspace row, and the chat is not saved.
+  if (!user) {
+    return (
+      <AppShell>
+        <div className="flex min-h-full flex-col">
+          <header className="flex h-14 items-center justify-between px-4 md:pe-4 md:ps-5">
+            <div className="flex h-9 items-center gap-1.5 rounded-row px-2.5 text-base font-medium">Builder</div>
+            <ButtonLink href="/login" tone="primary" size="sm" className="h-[34px]">
+              {t("Log in")}
+            </ButtonLink>
+          </header>
+
+          <div className="flex flex-1 flex-col items-center px-5 pt-12 pb-16 md:px-10 md:pt-24">
+            <h1 className="text-center text-[30px] leading-tight font-medium tracking-[-0.02em]">{t("What do you want to get done?")}</h1>
+            <p className="mt-2.5 max-w-[520px] text-center text-[15px] text-ink-2">{t("Ask anything, or describe a task…")}</p>
+
+            <GuestChat className="mt-8" suggestions={SUGGESTIONS.map((text) => t(text))} />
+
+            <Link href="/tuning?tab=discover" className="mt-6 text-[13px]">
+              {t("Browse the Marketplace")}
+            </Link>
+          </div>
+        </div>
+      </AppShell>
+    );
+  }
 
   const [installations, accounts, runCounts] = await Promise.all([
     prisma.installation.findMany({
