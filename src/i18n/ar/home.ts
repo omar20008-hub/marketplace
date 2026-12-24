@@ -79,6 +79,8 @@ export const home: Dictionary = {
   "Ask a follow-up or change the inputs…": "اطرح سؤالًا إضافيًا أو غيّر المدخلات…",
   "Ask anything, or describe a task…": "اسأل عن أي شيء، أو صِف مهمة…",
   "Log in": "تسجيل الدخول",
+  "You’re browsing as a guest — this conversation is not saved and ends when you close this tab. {link} to run products you own and keep your history.":
+    "أنت تتصفح كزائر — لا تُحفظ هذه المحادثة وتنتهي بإغلاق هذا التبويب. {link} لتشغيل المنتجات التي تملكها والاحتفاظ بسجلّك.",
   "Marketplace": "السوق",
   "Pricing": "الأسعار",
   "Ready-to-run agents and workflows": "وكلاء وسير عمل جاهزة للتشغيل",

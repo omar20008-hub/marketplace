@@ -68,7 +68,7 @@ export async function login(
 
   await createSession(user.id);
   // The whole (app) layout reads the session to decide what to render — the
-  // sidebar, and now whether "/" is the chat or the sign-in redirect — so
+  // sidebar, and now whether "/" is the guest composer or the real one — so
   // signing in has to invalidate all of it, not just the page being
   // navigated to. Without this, a browser that already has "/" in its
   // client-side Router Cache from before this sign-in keeps showing that
@@ -151,6 +151,8 @@ export async function logout() {
   // Same cache-invalidation reason as login() above, in the other direction:
   // without it, "/" is still cached from while this session was signed in.
   revalidatePath("/", "layout");
-  // "/" sends a visitor to the sign-in page anyway; going there directly saves a hop.
-  redirect("/login");
+  // Not /login: the home page already renders for a guest, so signing out
+  // lands there — the same page the product opens to for anyone with no
+  // session, not a form asking them to sign back in immediately.
+  redirect("/");
 }
